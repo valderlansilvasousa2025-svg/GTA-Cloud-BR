@@ -1,75 +1,104 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b12">
-  <meta name="description" content="GTA CLOUD BR — projeto experimental de plataforma de cloud gaming.">
-  <title>GTA CLOUD BR</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090b12;--panel:#111522;--line:#252c3d;--muted:#9aa4b8;--text:#f4f6fb;--accent:#a3e635;--blue:#67e8f9}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1d2940 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    a{color:inherit}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
-    header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
-    .brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--accent)}.tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
-    main{padding:64px 0 48px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-    h1{font-size:clamp(2.6rem,9vw,5.8rem);line-height:.98;letter-spacing:-.065em;margin:16px 0 20px;max-width:850px}
-    h1 em{font-style:normal;color:var(--accent)}.lead{max-width:650px;color:#b7c0d1;font-size:1.08rem}
-    .actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 42px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;text-decoration:none;font-weight:800;border:1px solid var(--line)}
-    .btn.primary{background:var(--accent);color:#121807;border-color:var(--accent)}.btn.secondary{background:#ffffff08}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}
-    .card{background:linear-gradient(145deg,#151b2a,#0f1320);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
-    .card h2{font-size:1rem;margin:0 0 12px}.status{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 14px #fbbf2466}
-    .value{font-size:1.35rem;font-weight:850;margin:8px 0 4px}.muted{color:var(--muted);font-size:.9rem}
-    .section{margin-top:54px}.section h2{font-size:1.55rem;letter-spacing:-.03em}.notice{border:1px solid #66521f;background:#fbbf2410;border-radius:14px;padding:16px;color:#f4dfaa}
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step b{display:block;margin-bottom:6px}.step p{margin:0;color:var(--muted);font-size:.92rem}
-    footer{border-top:1px solid #ffffff12;padding:24px 0;color:var(--muted);font-size:.85rem;margin-top:60px}
-    @media(max-width:700px){main{padding-top:44px}.grid,.steps{grid-template-columns:1fr}.card{padding:18px}.wrap{width:min(100% - 28px,1080px)}header{height:66px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d12">
+<meta name="description" content="GTA CLOUD BR — catálogo, instalações e progresso da plataforma experimental de cloud gaming.">
+<title>GTA CLOUD BR</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--panel2:#17222e;--line:#263442;--muted:#91a0af;--text:#f2f6f8;--lime:#b6f36b;--cyan:#67dce7;--amber:#f4c76b;--red:#f08080}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% -10%,#263a35 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,a,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1180px,calc(100% - 32px));margin:auto}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;gap:16px}.brand{font-weight:950;letter-spacing:.08em;font-size:1.08rem}.brand span{color:var(--lime)}.topright{display:flex;align-items:center;gap:12px}.live{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:8px}.pulse{width:8px;height:8px;background:var(--amber);border-radius:50%;box-shadow:0 0 12px #f4c76b88}.avatar{width:34px;height:34px;border-radius:11px;background:#26352b;color:var(--lime);display:grid;place-items:center;font-weight:900}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:26px 0 60px}.side{position:sticky;top:18px;height:max-content;padding:14px;background:#101720;border:1px solid var(--line);border-radius:18px}.side-label{font-size:.68rem;color:#738493;font-weight:850;letter-spacing:.14em;padding:10px 12px}.nav{display:flex;align-items:center;gap:11px;padding:12px;border-radius:11px;color:#a9b6c2;font-weight:700;margin:3px 0}.nav.active,.nav:hover{background:#243128;color:var(--lime)}.side-note{border-top:1px solid var(--line);margin-top:14px;padding:16px 10px 5px;color:var(--muted);font-size:.78rem}
+main{min-width:0}.hero{padding:34px 34px 30px;border:1px solid #3b5140;border-radius:22px;background:linear-gradient(115deg,#18271f 0%,#111b21 58%,#14212a 100%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #b6f36b20;border-radius:50%;right:-65px;top:-95px;box-shadow:0 0 0 35px #b6f36b08,0 0 0 70px #b6f36b05}.eyebrow{font-size:.72rem;letter-spacing:.16em;color:var(--lime);font-weight:900;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.02;letter-spacing:-.055em;margin:12px 0;max-width:650px}.hero h1 span{color:var(--lime)}.hero p{max-width:630px;color:#bdc9c5;margin:0}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{border:1px solid var(--line);border-radius:11px;padding:11px 16px;min-height:44px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffffff08;color:var(--text)}.btn.primary{background:var(--lime);color:#14200f;border-color:var(--lime)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.small{min-height:38px;padding:8px 12px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 30px}.stat,.panel,.game{background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat{padding:16px}.stat .k{color:var(--muted);font-size:.78rem}.stat strong{display:block;font-size:1.25rem;margin-top:4px}.stat small{color:var(--muted)}
+.section{margin-top:28px;scroll-margin-top:18px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}.section h2{font-size:1.35rem;letter-spacing:-.035em;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:.87rem}.filter{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px}
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.game{overflow:hidden;min-width:0}.art{height:138px;display:flex;align-items:end;padding:14px;position:relative;isolation:isolate;background:linear-gradient(135deg,#233a32,#111923)}.art:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 75% 25%,#b6f36b55,transparent 32%),linear-gradient(140deg,transparent 35%,#070b10aa)}.art.blue{background:linear-gradient(135deg,#1b3447,#111923)}.art.blue:before{background:radial-gradient(circle at 75% 25%,#67dce766,transparent 35%),linear-gradient(140deg,transparent 35%,#070b10aa)}.art.gold{background:linear-gradient(135deg,#4b3820,#151923)}.art.gold:before{background:radial-gradient(circle at 75% 25%,#f4c76b66,transparent 35%),linear-gradient(140deg,transparent 35%,#070b10aa)}.art b{font-size:1.2rem;letter-spacing:.06em;text-shadow:0 2px 12px #000}.gamebody{padding:15px}.gamebody h3{margin:0;font-size:1rem}.meta{color:var(--muted);font-size:.78rem;margin:4px 0 13px}.gamefoot{display:flex;align-items:center;justify-content:space-between;gap:8px}.state{font-size:.72rem;font-weight:800;color:var(--amber)}.state.ready{color:var(--lime)}.state.off{color:#9aa7b3}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.panel{padding:18px}.panel h3{margin:0 0 14px;font-size:1rem}.progress-row{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;margin-bottom:9px}.bar{height:8px;border-radius:20px;background:#26313b;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--lime);border-radius:20px}.task{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #ffffff0d}.task:last-child{border:0}.task-icon{width:30px;height:30px;border-radius:9px;background:#25312b;color:var(--lime);display:grid;place-items:center;font-weight:900}.task strong{display:block;font-size:.84rem}.task small{color:var(--muted);font-size:.75rem}.task .right{margin-left:auto;text-align:right;font-size:.72rem;color:var(--muted)}
+.notice{padding:14px;border:1px solid #65512a;background:#f4c76b0d;border-radius:13px;color:#e9d7ad;font-size:.84rem}.notice strong{color:#ffe3a2}.settings-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.setting{padding:13px;background:#0d141c;border:1px solid var(--line);border-radius:12px}.setting label{display:block;font-size:.8rem;font-weight:800;margin-bottom:8px}.setting select{width:100%;background:#17222e;border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text)}.setting p{color:var(--muted);font-size:.72rem;margin:7px 0 0}
+footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-size:.78rem}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e8f7d7;color:#17210f;padding:12px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 30px #0008;transition:.2s;max-width:calc(100% - 28px);z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.side-label,.side-note{display:none}.nav{white-space:nowrap;padding:9px 12px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.shell{width:calc(100% - 22px)}.topbar{height:62px}.live{font-size:0}.layout{padding-top:14px;gap:14px}.hero{padding:24px 19px}.hero h1{font-size:2.45rem}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:1rem}.stat .k{font-size:.68rem}.catalog{grid-template-columns:1fr}.art{height:120px}.columns,.settings-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.filter{width:100%}}
+</style>
 </head>
 <body>
-  <header class="wrap">
-    <a class="brand" href="#" aria-label="GTA Cloud BR início" style="text-decoration:none">GTA <span>CLOUD</span> BR</a>
-    <span class="tag">PROJETO EXPERIMENTAL</span>
-  </header>
-  <main class="wrap">
-    <div class="eyebrow">Jogue pela nuvem — conceito em desenvolvimento</div>
-    <h1>Sua próxima sessão.<br><em>Na nuvem.</em></h1>
-    <p class="lead">O GTA CLOUD BR é um projeto para estudar uma experiência de cloud gaming acessível pelo celular Android e pelo navegador. A interface está publicada; a infraestrutura de streaming ainda precisa ser construída e conectada.</p>
-    <div class="actions">
-      <a class="btn primary" href="#status">Ver status do projeto</a>
-      <a class="btn secondary" href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR" target="_blank" rel="noopener noreferrer">Código no GitHub ↗</a>
-    </div>
-    <section id="status" aria-labelledby="status-title">
-      <div class="eyebrow">Painel do projeto</div>
-      <h2 id="status-title">Status dos serviços</h2>
-      <div class="grid">
-        <article class="card"><h2>Servidor de jogos</h2><div class="status"><span class="dot"></span>Não configurado</div><div class="muted">Nenhum servidor de jogos conectado.</div></article>
-        <article class="card"><h2>Streaming de vídeo</h2><div class="value">Indisponível</div><div class="muted">Não há transmissão ativa nesta versão.</div></article>
-        <article class="card"><h2>Compatibilidade</h2><div class="value">Interface responsiva</div><div class="muted">Layout preparado para celular e desktop.</div></article>
-      </div>
-    </section>
-    <section class="section">
-      <h2>O que falta para jogar?</h2>
-      <div class="notice"><strong>Transparência:</strong> esta versão não executa GTA VI nem qualquer outro jogo. Para oferecer streaming real, o projeto precisará de um servidor com GPU compatível, sistema de captura/encoder, transporte de vídeo de baixa latência, controles remotos e autorização/licença dos jogos.</div>
-    </section>
-    <section class="section">
-      <h2>GPU virtual por software</h2>
-      <div class="card">
-        <div class="status"><span class="dot"></span> Módulo CPU criado — precisa de um host Linux</div>
-        <p class="muted">O módulo usa Xvfb + Mesa llvmpipe para criar uma tela virtual e renderizar gráficos pela CPU. Isso permite testar um desktop remoto sem placa de vídeo dedicada, mas não equivale a uma GPU física e não promete executar GTA VI.</p>
-        <p><a class="btn secondary" href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/tree/main/virtual-gpu">Ver módulo e instruções ↗</a></p>
-      </div>
-    </section>
-    <section class="section">
-      <h2>Etapas do desenvolvimento</h2>
-      <div class="steps">
-        <article class="card step"><b>01 · Interface web</b><p>Concluída nesta primeira versão, com layout adaptável a telas pequenas.</p></article>
-        <article class="card step"><b>02 · Infraestrutura</b><p>Pendente: avaliar provedores, GPU, custos, segurança e capacidade do servidor.</p></article>
-        <article class="card step"><b>03 · Streaming e controles</b><p>Pendente: implementar e testar transmissão real antes de anunciar acesso aos jogos.</p></article>
-      </div>
-    </section>
-  </main>
-  <footer><div class="wrap">GTA CLOUD BR · Projeto independente e experimental · <a href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR">Repositório e documentação</a></div></footer>
+<header class="topbar shell">
+<a class="brand" href="#">GTA <span>CLOUD</span> BR</a>
+<div class="topright"><div class="live"><i class="pulse"></i> SERVIDOR NÃO CONECTADO</div><div class="avatar">BR</div></div>
+</header>
+<div class="shell layout">
+<aside class="side" aria-label="Navegação">
+<div class="side-label">PLATAFORMA</div>
+<a class="nav active" href="#inicio">⌂ <span>Visão geral</span></a>
+<a class="nav" href="#catalogo">▦ <span>Catálogo de jogos</span></a>
+<a class="nav" href="#progresso">◴ <span>Instalações</span></a>
+<a class="nav" href="#configuracoes">⚙ <span>Configurações</span></a>
+<div class="side-note">Projeto experimental<br>Versão web 0.2</div>
+</aside>
+<main id="inicio">
+<section class="hero">
+<div class="eyebrow">Sua central de jogos na nuvem</div>
+<h1>Entre no jogo.<br><span>Sem complicação.</span></h1>
+<p>Escolha um título, acompanhe a preparação e abra sua sessão pelo navegador. Esta interface já funciona no celular; a conexão com um servidor de jogos ainda está em desenvolvimento.</p>
+<div class="hero-actions"><a class="btn primary" href="#catalogo">▦ Explorar catálogo</a><a class="btn" href="#progresso">Ver meu progresso →</a></div>
+</section>
+<div class="stats">
+<div class="stat"><div class="k">SERVIDOR</div><strong>Desconectado</strong><small>Infraestrutura pendente</small></div>
+<div class="stat"><div class="k">JOGOS INSTALADOS</div><strong id="installedCount">0</strong><small>Nesta demonstração</small></div>
+<div class="stat"><div class="k">SESSÃO DE JOGO</div><strong>Inativa</strong><small>Nenhum streaming conectado</small></div>
+</div>
+<section class="section" id="catalogo">
+<div class="section-head"><div><h2>Catálogo de jogos</h2><p>Selecione um título para ver os requisitos e o estado da instalação.</p></div>
+<select class="filter" id="filter"><option value="all">Todos os jogos</option><option value="available">Protótipo disponível</option><option value="planned">Em planejamento</option></select></div>
+<div class="catalog" id="gameCatalog">
+<article class="game" data-kind="available"><div class="art"><b>GTA CLOUD BR</b></div><div class="gamebody"><h3>Demo de direção</h3><div class="meta">Protótipo próprio · Navegador</div><div class="gamefoot"><span class="state ready">● DEMO DISPONÍVEL</span><a class="btn primary small" href="demo.html">JOGAR DEMO</a></div></div></article>
+<article class="game" data-kind="planned"><div class="art blue"><b>GRAND THEFT AUTO V</b></div><div class="gamebody"><h3>Grand Theft Auto V</h3><div class="meta">PC · Requer arquivos e licença legítimos</div><div class="gamefoot"><span class="state off">EM PLANEJAMENTO</span><button class="btn small install" data-game="GTA V">INSTALAR</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art gold"><b>GRAND THEFT AUTO VI</b></div><div class="gamebody"><h3>Grand Theft Auto VI</h3><div class="meta">Compatibilidade para PC/servidor não confirmada</div><div class="gamefoot"><span class="state">NÃO DISPONÍVEL</span><button class="btn small" disabled title="Ainda não há suporte confirmado">INDISPONÍVEL</button></div></div></article>
+</div>
+</section>
+<section class="section" id="progresso">
+<div class="section-head"><div><h2>Instalações e progresso</h2><p>Acompanhe o estado real dos componentes do projeto.</p></div></div>
+<div class="columns">
+<div class="panel"><h3>Estado da plataforma</h3>
+<div class="progress-row"><span>Interface web</span><strong>100%</strong></div><div class="bar"><span style="width:100%"></span></div>
+<div class="task"><div class="task-icon">✓</div><div><strong>Catálogo e navegação</strong><small>Interface responsiva publicada</small></div><div class="right">Concluído</div></div>
+<div class="task"><div class="task-icon">…</div><div><strong>Servidor de jogos</strong><small>Precisa de host compatível e GPU adequada</small></div><div class="right">Pendente</div></div>
+<div class="task"><div class="task-icon">…</div><div><strong>Streaming e controles</strong><small>Vídeo, áudio e comandos remotos</small></div><div class="right">Pendente</div></div>
+<div class="task"><div class="task-icon">…</div><div><strong>Instalação de jogos</strong><small>Arquivos legítimos e integração do servidor</small></div><div class="right">Pendente</div></div>
+</div>
+<div class="panel"><h3>Fila de instalação</h3><div id="installQueue" class="muted">Nenhum jogo solicitado ainda.</div><div class="notice" style="margin-top:14px"><strong>Importante:</strong> tocar em INSTALAR registra o pedido nesta interface. Não baixa arquivos nem inicia uma instalação real enquanto o servidor não estiver conectado.</div></div>
+</div>
+</section>
+<section class="section" id="configuracoes">
+<div class="section-head"><div><h2>Configurações</h2><p>Preferências locais desta interface.</p></div></div>
+<div class="panel">
+<div class="settings-grid">
+<div class="setting"><label for="quality">Qualidade desejada</label><select id="quality"><option>Automática</option><option>Economia de dados</option><option>Equilibrada</option><option>Alta</option></select><p>Será aplicada quando o streaming estiver disponível.</p></div>
+<div class="setting"><label for="resolution">Resolução preferida</label><select id="resolution"><option>Automática</option><option>720p</option><option>1080p</option><option>1440p</option></select><p>Depende da capacidade do servidor e da rede.</p></div>
+<div class="setting"><label for="controls">Controles</label><select id="controls"><option>Toque na tela</option><option>Controle conectado</option><option>Teclado e mouse</option></select><p>O suporte real depende do cliente de streaming.</p></div>
+<div class="setting"><label for="language">Idioma</label><select id="language"><option>Português (Brasil)</option><option>English</option></select><p>Idioma da interface.</p></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="saveSettings">SALVAR CONFIGURAÇÕES</button><button class="btn" id="resetSettings">RESTAURAR PADRÃO</button></div>
+</div>
+</section>
+<section class="section"><div class="notice"><strong>Transparência do projeto:</strong> o desktop atual usa renderização por CPU (Mesa llvmpipe), não uma GPU de jogos. O GitHub Actions fornece uma sessão temporária, não hospedagem permanente. Por isso, esta versão não anuncia GTA V ou GTA VI como jogáveis na nuvem. O botão JOGAR só abre a demo própria disponível no catálogo.</div></section>
+</main>
+</div>
+<footer><div class="shell">GTA CLOUD BR · Projeto independente e experimental · <a href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR">Código-fonte no GitHub ↗</a></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s);const toast=$('#toast');let toastTimer;
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
+const queue=[];
+function renderQueue(){const box=$('#installQueue');box.innerHTML='';if(!queue.length){box.textContent='Nenhum jogo solicitado ainda.';box.className='muted';return}box.className='';queue.forEach(name=>{const row=document.createElement('div');row.className='task';row.innerHTML='<div class="task-icon">＋</div><div><strong></strong><small>Solicitação salva nesta página</small></div><div class="right">Aguardando servidor</div>';row.querySelector('strong').textContent=name;box.appendChild(row)});$('#installedCount').textContent='0'}
+document.querySelectorAll('.install').forEach(button=>button.addEventListener('click',()=>{const game=button.dataset.game;if(!queue.includes(game))queue.push(game);renderQueue();notify('Pedido registrado. A instalação real aguarda o servidor de jogos.')}))
+$('#filter').addEventListener('change',e=>document.querySelectorAll('.game').forEach(card=>card.hidden=e.target.value!=='all'&&card.dataset.kind!==e.target.value));
+const settingIds=['quality','resolution','controls','language'];
+function loadSettings(){settingIds.forEach(id=>{const saved=localStorage.getItem('gta-cloud-'+id);if(saved&&[...$('#'+id).options].some(o=>o.value===saved))$('#'+id).value=saved})}
+$('#saveSettings').addEventListener('click',()=>{settingIds.forEach(id=>localStorage.setItem('gta-cloud-'+id,$('#'+id).value));notify('Preferências salvas neste dispositivo.')});
+$('#resetSettings').addEventListener('click',()=>{settingIds.forEach(id=>{localStorage.removeItem('gta-cloud-'+id);$('#'+id).selectedIndex=0});notify('Configurações restauradas.')});
+loadSettings();
+</script>
 </body>
 </html>
