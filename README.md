@@ -17,7 +17,7 @@ Projeto experimental para construir uma experiência de desktop remoto e, futura
 ## Iniciar o desktop temporário pelo GitHub Actions
 
 1. Abra [Secrets do repositório](https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/settings/secrets/actions/new).
-2. Crie o secret `VNC_PASSWORD` com exatamente 8 caracteres. Não envie essa senha no chat nem a publique.
+2. Crie o secret `VNC_PASSWORD` com qualquer tamanho (não deixe vazio). Atenção: o VNC clássico usa somente os primeiros 8 caracteres; os demais são ignorados. Não envie essa senha no chat nem a publique.
 3. Abra [GitHub Actions](https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/actions).
 4. Selecione **GTA CLOUD BR - Desktop remoto por 5 horas** e toque em **Run workflow**.
 5. Nos logs da etapa **Abrir túnel HTTPS temporário**, procure `LINK GTA CLOUD BR`. Abra o endereço terminado em `/vnc.html` e entre com sua senha.
@@ -26,7 +26,7 @@ O endereço `trycloudflare.com` é temporário e muda a cada execução. O workf
 
 ## Desktop local com Docker
 
-Consulte [virtual-gpu/README.md](virtual-gpu/README.md). Em um host Linux com Docker Compose, copie `virtual-gpu/.env.example` para `.env`, configure uma senha de exatamente 8 caracteres e execute `docker compose up -d --build`. O acesso local fica em `http://127.0.0.1:6080/vnc.html`.
+Consulte [virtual-gpu/README.md](virtual-gpu/README.md). Em um host Linux com Docker Compose, copie `virtual-gpu/.env.example` para `.env`, configure uma senha de qualquer tamanho (o VNC usa somente os primeiros 8 caracteres) e execute `docker compose up -d --build`. O acesso local fica em `http://127.0.0.1:6080/vnc.html`.
 
 ## Publicar somente o portal
 
@@ -41,7 +41,7 @@ Não há promessa de executar GTA VI gratuitamente: isso depende de disponibilid
 ## Segurança
 
 - Nunca faça commit de `.env`, senhas, tokens ou chaves privadas.
-- A senha VNC clássica usa somente 8 caracteres.
+- A senha VNC clássica considera somente os primeiros 8 caracteres.
 - Qualquer pessoa que obtenha o link temporário pode chegar à tela de autenticação; mantenha a senha privada.
 - Não exponha a porta VNC 5900 diretamente à internet.
 - Instale apenas jogos que você possui ou tem autorização para usar.
