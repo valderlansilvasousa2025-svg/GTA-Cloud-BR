@@ -1,11 +1,13 @@
 FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    xvfb x11vnc novnc websockify openbox dbus-x11 \
+    xvfb x11vnc novnc websockify openbox dbus-x11 x11-utils xterm x11-xserver-utils \
     mesa-utils mesa-vulkan-drivers libgl1-mesa-dri \
     chromium ca-certificates fonts-liberation procps curl \
     && rm -rf /var/lib/apt/lists/*
-COPY start.sh /usr/local/bin/start-virtual-gpu
+COPY virtual-gpu/start.sh /usr/local/bin/start-virtual-gpu
+COPY index.html /opt/gta-cloud-br/index.html
+COPY demo.html /opt/gta-cloud-br/demo.html
 RUN chmod +x /usr/local/bin/start-virtual-gpu
 EXPOSE 6080
 CMD ["/usr/local/bin/start-virtual-gpu"]
