@@ -29,7 +29,7 @@ jobs:
         env:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          docker run -d --name gta-cloud-br-desktop -p 6080:6080 \
+          docker run -d --restart unless-stopped --name gta-cloud-br-desktop -p 6080:6080 \
             -e VNC_PASSWORD="$VNC_PASSWORD" -e LAUNCH_BROWSER=1 --shm-size=1g \
             gta-cloud-br-desktop
           for i in $(seq 1 30); do
@@ -40,10 +40,10 @@ jobs:
 
       - name: Abrir túnel HTTPS temporário
         run: |
-          docker run -d --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
+          docker run -d --restart unless-stopped --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
             tunnel --no-autoupdate --url http://127.0.0.1:6080
           for i in $(seq 1 30); do
-            URL=$(docker logs gta-cloud-br-tunnel 2>&1 | grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' | head -n 1 || true)
+            URL=$(docker logs gta-cloud-br-tunnel 2>&1 | grep -Eo 'https://[a-zA-Z0-9-]+\\.trycloudflare\\.com' | head -n 1 || true)
             if [ -n "$URL" ]; then
               echo "=============================================="
               echo "LINK GTA CLOUD BR: $URL/vnc.html"
@@ -55,10 +55,32 @@ jobs:
           done
           test -n "${URL:-}" || { echo "::error::O túnel não forneceu um endereço. Consulte os logs."; docker logs gta-cloud-br-tunnel; exit 1; }
 
-      - name: Manter desktop e link ativos por até 5 horas
+      - name: Manter máquina, desktop e túnel ativos por até 5 horas
         run: |
-          echo "A sessão ficará ativa por até 5 horas neste runner temporário."
-          sleep 18000
+          set -eu
+          echo "Monitoramento iniciado: até 5 horas de sessão."
+          echo "O desktop e o túnel ficam em containers separados e com política de reinício."
+          for minuto in $(seq 1 300); do
+            if [ "$(docker inspect -f '{{.State.Running}}' gta-cloud-br-desktop 2>/dev/null || true)" != "true" ]; then
+              echo "::error::O container do desktop parou. Consulte os logs."
+              docker logs gta-cloud-br-desktop 2>&1 || true
+              exit 1
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' gta-cloud-br-tunnel 2>/dev/null || true)" != "true" ]; then
+              echo "::error::O container do túnel parou. Consulte os logs."
+              docker logs gta-cloud-br-tunnel 2>&1 || true
+              exit 1
+            fi
+            if ! curl --retry 2 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:6080/vnc.html >/dev/null; then
+              echo "::error::O desktop deixou de responder pela porta 6080."
+              exit 1
+            fi
+            if [ "$((minuto % 5))" -eq 0 ]; then
+              echo "Sessão ativa: $minuto de 300 minutos."
+            fi
+            sleep 60
+          done
+          echo "As 5 horas de sessão foram concluídas."
 
       - name: Guardar logs
         if: always()
