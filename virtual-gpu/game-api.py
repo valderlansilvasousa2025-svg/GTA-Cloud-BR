@@ -25,7 +25,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_OPTIONS(self):
-        self._send(204, {})
+        self._send(200, {})
 
     def do_GET(self):
         if self.path not in ("/api/status", "/api/games"):
