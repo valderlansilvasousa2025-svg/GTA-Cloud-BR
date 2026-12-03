@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b12"><title>GTA CLOUD BR — Demo jogável</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;background:#263b32}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 5px #000}
+.pill{background:#080d12dd;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;font-weight:800}
+#back{pointer-events:auto;color:#d9f99d;text-decoration:none}
+#hint{position:fixed;top:62px;left:12px;background:#080d12bb;padding:7px 10px;border-radius:9px;font-size:12px}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;align-items:end}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:58px 58px;gap:5px}
+button{border:1px solid #ffffff55;background:#101820cc;color:white;border-radius:14px;font-size:22px;font-weight:900;touch-action:none}
+button:active,.active{background:#a3e635;color:#111}
+#gas{width:76px;height:76px;border-radius:50%;background:#a3e635;color:#111;font-size:15px}
+#brake{width:64px;height:64px;border-radius:50%;font-size:13px}
+#message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#080d12e8;padding:18px 22px;border:1px solid #a3e635;border-radius:16px;text-align:center;max-width:85%;pointer-events:none}
+@media(min-width:800px){#controls{max-width:900px;margin:auto}}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><a class="pill" id="back" href="./">← GTA CLOUD BR</a><div class="pill">DEMO • <span id="speed">0</span> km/h</div></div>
+<div id="hint">Dirija pela cidade • toque nos controles</div>
+<div id="controls">
+ <div class="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
+ <div style="display:flex;gap:10px;align-items:end"><button id="brake" data-k="brake">FREIO</button><button id="gas" data-k="gas">ACELERAR</button></div>
+</div>
+<div id="message"><b>GTA CLOUD BR — DEMO</b><br>Use os botões para dirigir.<br><small>Protótipo local no navegador; não é GTA VI.</small></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),speedEl=document.getElementById('speed');
+let w=0,h=0,car={x:0,y:0,a:-Math.PI/2,v:0},keys={},last=0,started=false;
+function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);if(!started){car.x=w/2;car.y=h/2;started=true}}
+addEventListener('resize',resize);resize();
+function key(k,on){keys[k]=on}
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();key(k,true);b.classList.add('active')});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{key(k,false);b.classList.remove('active')}))});
+addEventListener('keydown',e=>{const m={ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])key(m[e.key],true)});
+addEventListener('keyup',e=>{const m={ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])key(m[e.key],false)});
+function road(x,y){const gx=((x%420)+420)%420,gy=((y%420)+420)%420;return gx<100||gx>320||gy<100||gy>320}
+function drawWorld(){ctx.fillStyle='#31513e';ctx.fillRect(0,0,w,h);const ox=car.x-w/2,oy=car.y-h/2;
+for(let x=-420;x<w+420;x+=420)for(let y=-420;y<h+420;y+=420){let sx=x-((ox%420)+420)%420,sy=y-((oy%420)+420)%420;
+ctx.fillStyle='#53616a';ctx.fillRect(sx,sy,420,420);ctx.fillStyle='#303b43';ctx.fillRect(sx+100,sy+100,220,220);
+ctx.fillStyle='#6e7b7c';ctx.fillRect(sx+108,sy+108,204,204);
+for(let bx=0;bx<3;bx++)for(let by=0;by<3;by++){ctx.fillStyle=['#8d7964','#687c85','#9b8b71'][(bx+by)%3];ctx.fillRect(sx+125+bx*58,sy+125+by*58,43,43);ctx.fillStyle='#b9c8c0';ctx.fillRect(sx+130+bx*58,sy+130+by*58,8,8)}
+ctx.strokeStyle='#e8df9b';ctx.setLineDash([18,18]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+210,sy);ctx.lineTo(sx+210,sy+420);ctx.moveTo(sx,sy+210);ctx.lineTo(sx+420,sy+210);ctx.stroke();ctx.setLineDash([]);
+}
+}
+function frame(t){let dt=Math.min((t-last)/16.67||1,2);last=t;
+if(keys.gas)car.v=Math.min(car.v+0.13*dt,6);else if(keys.brake)car.v=Math.max(car.v-0.22*dt,-2);else car.v*=Math.pow(.985,dt);
+if(keys.left)car.a-=.045*dt*(.35+Math.abs(car.v)/5);if(keys.right)car.a+=.045*dt*(.35+Math.abs(car.v)/5);
+car.x+=Math.cos(car.a)*car.v*dt;car.y+=Math.sin(car.a)*car.v*dt;
+ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2-car.x,h/2-car.y);drawWorld();
+ctx.translate(car.x,car.y);ctx.rotate(car.a);ctx.fillStyle='#10151b';ctx.fillRect(-19,-12,42,24);ctx.fillStyle='#a3e635';ctx.fillRect(-15,-10,30,20);ctx.fillStyle='#182b36';ctx.fillRect(-5,-8,12,16);ctx.fillStyle='#fff4b8';ctx.fillRect(12,-8,4,5);ctx.fillRect(12,3,4,5);ctx.restore();
+speedEl.textContent=Math.round(Math.abs(car.v)*18);requestAnimationFrame(frame)}
+setTimeout(()=>document.getElementById('message').style.display='none',5000);requestAnimationFrame(frame);
+})();
+</script></body></html>
