@@ -14,7 +14,7 @@ jobs:
   test-virtual-gpu:
     name: Build and test CPU virtual display
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
 
     steps:
       - name: Baixar o projeto
@@ -41,6 +41,11 @@ jobs:
         run: |
           docker exec gta-cloud-br-test sh -lc 'glxinfo -B 2>/dev/null | grep -E "OpenGL vendor|OpenGL renderer|OpenGL version" || true'
           echo "Teste do ambiente concluído. O renderizador esperado é Mesa llvmpipe (CPU)."
+
+      - name: Manter a sessão de teste ativa por até 5 horas
+        run: |
+          echo "O desktop de teste ficará ativo neste runner por até 5 horas."
+          sleep 18000
 
       - name: Guardar logs do teste
         if: always()
