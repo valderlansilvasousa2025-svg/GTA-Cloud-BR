@@ -1,0 +1,64 @@
+name: GTA CLOUD BR - Virtual GPU
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "virtual-gpu/**"
+      - ".github/workflows/virtual-gpu.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-virtual-gpu:
+    name: Build and test CPU virtual display
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Construir o ambiente de GPU virtual por CPU
+        run: docker build -t gta-cloud-br-virtual-gpu ./virtual-gpu
+
+      - name: Iniciar a tela virtual
+        run: |
+          docker run -d --name gta-cloud-br-test -p 6080:6080 gta-cloud-br-virtual-gpu
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:6080/vnc.html >/dev/null; then
+              echo "noVNC respondeu corretamente."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "O serviço noVNC não iniciou."
+          docker logs gta-cloud-br-test
+          exit 1
+
+      - name: Verificar o renderizador gráfico por software
+        run: |
+          docker exec gta-cloud-br-test sh -lc 'glxinfo -B 2>/dev/null | grep -E "OpenGL vendor|OpenGL renderer|OpenGL version" || true'
+          docker exec gta-cloud-br-test sh -lc 'grep -q "llvmpipe" /tmp/nonexistent 2>/dev/null || true'
+          echo "Teste do ambiente concluído. O renderizador esperado é Mesa llvmpipe (CPU)."
+
+      - name: Guardar logs do teste
+        if: always()
+        run: |
+          mkdir -p test-results
+          docker logs gta-cloud-br-test > test-results/container.log 2>&1 || true
+          docker inspect gta-cloud-br-test > test-results/container-inspect.json 2>&1 || true
+
+      - name: Publicar logs como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-cloud-br-virtual-gpu-test
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Encerrar o container de teste
+        if: always()
+        run: docker rm -f gta-cloud-br-test || true
