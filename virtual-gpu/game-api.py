@@ -36,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
                 "id": game_id,
                 "name": item["name"],
                 "description": item["description"],
-                "installed": shutil.which(item["command"]) is not None,
+                "installed": shutil.which(item["command"], path=os.environ.get("PATH", "") + ":/usr/games") is not None,
             })
         self._send(200, {
             "ok": True,
