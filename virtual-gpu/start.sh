@@ -2,10 +2,12 @@
 set -eu
 
 : "${VNC_PASSWORD:?VNC_PASSWORD is required}"
-if [ "${#VNC_PASSWORD}" -ne 8 ]; then
-  echo "VNC_PASSWORD must contain exactly 8 characters (classic VNC limit)." >&2
+if [ "${#VNC_PASSWORD}" -lt 8 ]; then
+  echo "VNC_PASSWORD must contain at least 8 characters." >&2
   exit 1
 fi
+# Classic VNC authentication uses only the first 8 characters.
+VNC_PASSWORD="$(printf "%.8s" "$VNC_PASSWORD")"
 
 export DISPLAY=:0
 export LIBGL_ALWAYS_SOFTWARE=1
