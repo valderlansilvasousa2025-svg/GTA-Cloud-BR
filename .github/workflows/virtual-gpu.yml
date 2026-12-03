@@ -20,7 +20,8 @@ jobs:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
           test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD em Settings > Secrets and variables > Actions."; exit 1; }
-          test "${#VNC_PASSWORD}" -eq 8 || { echo "::error::Use exatamente 8 caracteres para VNC_PASSWORD."; exit 1; }
+          test "${#VNC_PASSWORD}" -ge 8 || { echo "::error::VNC_PASSWORD precisa ter pelo menos 8 caracteres."; exit 1; }
+          echo "Senha aceita. O VNC clássico utilizará os primeiros 8 caracteres."
 
       - name: Construir desktop Linux
         run: docker build -t gta-cloud-br-desktop ./virtual-gpu
