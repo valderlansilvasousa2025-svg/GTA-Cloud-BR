@@ -7,9 +7,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     supertuxkart openttd supertux \\
     && rm -rf /var/lib/apt/lists/*
 COPY virtual-gpu/start.sh /usr/local/bin/start-virtual-gpu
+COPY virtual-gpu/game-api.py /usr/local/bin/gta-cloud-game-api.py
 COPY index.html /opt/gta-cloud-br/index.html
 COPY demo.html /opt/gta-cloud-br/demo.html
-RUN chmod +x /usr/local/bin/start-virtual-gpu
+RUN chmod +x /usr/local/bin/start-virtual-gpu /usr/local/bin/gta-cloud-game-api.py
 EXPOSE 6080
 CMD ["/usr/local/bin/start-virtual-gpu"]
 
