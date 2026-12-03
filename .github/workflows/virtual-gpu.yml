@@ -38,6 +38,29 @@ jobs:
           done
           curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null
 
+      - name: Verificar jogos gratuitos instalados
+        run: |
+          docker exec -i gta-cloud-br-desktop python3 - <<'PY'
+          import json, time, urllib.request
+          url = "http://127.0.0.1:8765/api/status"
+          for attempt in range(20):
+              try:
+                  with urllib.request.urlopen(url, timeout=3) as response:
+                      data = json.load(response)
+                  break
+              except Exception:
+                  if attempt == 19:
+                      raise
+                  time.sleep(2)
+          missing = [game["name"] for game in data["games"] if not game["installed"]]
+          if missing:
+              raise SystemExit("Jogos ausentes: " + ", ".join(missing))
+          print("Jogos instalados e API respondendo:")
+          for game in data["games"]:
+              print("- " + game["name"] + ": OK")
+          print("Renderizador: " + data["renderer"] + " (GPU física: não)")
+          PY
+
       - name: Abrir túnel HTTPS temporário
         run: |
           docker run -d --restart unless-stopped --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
