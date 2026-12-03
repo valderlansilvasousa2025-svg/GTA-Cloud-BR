@@ -1,11 +1,12 @@
 services:
   virtual-gpu:
     build: .
-    container_name: gta-cloud-br-virtual-gpu
+    container_name: gta-cloud-br-desktop
     restart: unless-stopped
     ports:
-      - "6080:6080"
+      - "${HOST_PORT:-6080}:6080"
     environment:
-      LAUNCH_BROWSER: "1"
+      VNC_PASSWORD: ${VNC_PASSWORD:?Configure VNC_PASSWORD in virtual-gpu/.env}
+      LAUNCH_BROWSER: "${LAUNCH_BROWSER:-1}"
     shm_size: "1gb"
-    # CPU software rendering (Mesa/llvmpipe); no physical GPU is passed through.
+    # CPU software rendering only. No physical GPU is created or attached.
