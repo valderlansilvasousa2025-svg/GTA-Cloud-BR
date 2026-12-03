@@ -1,28 +1,26 @@
-# Publicar o desktop por até 5 horas
+# Acesso público temporário por até 5 horas
 
-Este repositório pode iniciar o desktop Linux e um túnel Cloudflare dentro de um runner do GitHub Actions. A sessão dura no máximo 5 horas; o GitHub pode interrompê-la antes. Isso não é hospedagem permanente.
+O workflow cria um Cloudflare Quick Tunnel temporário automaticamente. Não precisa criar conta Cloudflare, hostname nem token para esse modo.
 
-## Preparação única (precisa ser feita na conta do responsável)
+## Configuração única
 
-1. Criar um Cloudflare Tunnel no painel Cloudflare Zero Trust.
-2. Em **Public Hostname**, apontar um subdomínio controlado pelo responsável para o serviço `http://gta-cloud-br-desktop:6080` quando usar o workflow (o túnel e o desktop compartilham a rede Docker `gta-cloud-br-net`).
-3. Copiar o token do túnel.
-4. No GitHub, abrir **Settings → Secrets and variables → Actions → New repository secret** e criar:
-   - `CLOUDFLARED_TUNNEL_TOKEN`: token do túnel.
-   - `VNC_PASSWORD`: senha forte com pelo menos 8 caracteres.
-5. Nunca colocar esses valores em arquivos, commits, mensagens ou prints públicos.
+No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e crie:
+- Nome: `VNC_PASSWORD`
+- Valor: uma senha de exatamente 8 caracteres. O VNC clássico usa somente os primeiros 8 caracteres.
+
+Nunca coloque a senha em arquivos, commits, mensagens ou prints públicos.
 
 ## Iniciar
 
-1. Abrir **Actions → GTA CLOUD BR - Desktop remoto por 5 horas**.
-2. Tocar em **Run workflow**.
-3. Aguardar os passos de inicialização.
-4. Abrir o hostname HTTPS que foi configurado no painel Cloudflare e informar a senha VNC quando solicitada.
+1. Abra **Actions → GTA CLOUD BR - Desktop remoto por 5 horas**.
+2. Toque em **Run workflow**.
+3. Aguarde a etapa **Abrir túnel HTTPS temporário**.
+4. Abra os logs dessa etapa e procure **LINK GTA CLOUD BR**. O endereço também fica nos logs da execução.
+5. Entre com a senha VNC cadastrada.
 
-## Limites reais
+## Limites e segurança
 
-- O runner do GitHub é temporário. A sessão encerra em até 5 horas e o endereço deixa de responder quando o runner termina.
-- O túnel não cria uma GPU. O desktop usa Mesa llvmpipe por CPU.
-- Este ambiente é um desktop Linux remoto; ainda não é uma máquina de jogos com GPU dedicada, nem garante executar GTA V/VI.
-- O workflow requer os dois Secrets acima e um hostname configurado no Cloudflare. Não inventa nem gera automaticamente um domínio.
-- Para ficar ligado 24/7 é necessário migrar o container para uma hospedagem persistente.
+- O link `trycloudflare.com` é temporário e muda a cada execução.
+- O runner do GitHub encerra a sessão em até 5 horas; não é hospedagem permanente.
+- Qualquer pessoa que obtenha o endereço pode alcançar a tela de login VNC; mantenha a senha privada.
+- O desktop usa renderização gráfica por CPU (Mesa llvmpipe), não uma GPU física/virtual de jogos. Não garante executar GTA V ou GTA VI.
