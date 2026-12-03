@@ -58,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
             item = GAMES.get(game_id)
             if not item:
                 return self._send(400, {"ok": False, "error": "Jogo não permitido"})
-            executable = shutil.which(item["command"])
+            executable = shutil.which(item["command"], path=os.environ.get("PATH", "") + ":/usr/games")
             if not executable:
                 return self._send(503, {"ok": False, "error": "Este jogo não está instalado neste servidor"})
             env = os.environ.copy()
