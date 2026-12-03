@@ -6,7 +6,7 @@ O workflow cria um Cloudflare Quick Tunnel temporário automaticamente. Não pre
 
 No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e crie:
 - Nome: `VNC_PASSWORD`
-- Valor: uma senha de exatamente 8 caracteres. O VNC clássico usa somente os primeiros 8 caracteres.
+- Valor: qualquer senha não vazia, com o tamanho que você preferir. Atenção: o VNC clássico usa somente os primeiros 8 caracteres; o restante não participa da autenticação.
 
 Nunca coloque a senha em arquivos, commits, mensagens ou prints públicos.
 
