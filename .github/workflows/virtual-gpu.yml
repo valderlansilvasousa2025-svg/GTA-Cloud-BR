@@ -1,68 +1,75 @@
-name: GTA CLOUD BR - Virtual GPU
+name: GTA CLOUD BR - Desktop remoto por 5 horas
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "virtual-gpu/**"
-      - ".github/workflows/virtual-gpu.yml"
 
 permissions:
   contents: read
 
 jobs:
-  test-virtual-gpu:
-    name: Build and test CPU virtual display
+  desktop:
+    name: Iniciar desktop e túnel público
     runs-on: ubuntu-latest
     timeout-minutes: 360
-
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
 
-      - name: Construir o ambiente de GPU virtual por CPU
-        run: docker build -t gta-cloud-br-virtual-gpu ./virtual-gpu
-
-      - name: Iniciar a tela virtual
+      - name: Conferir credenciais obrigatórias
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+          CLOUDFLARED_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARED_TUNNEL_TOKEN }}
         run: |
-          docker run -d --name gta-cloud-br-test -p 6080:6080 -e VNC_PASSWORD='test-only-123' gta-cloud-br-virtual-gpu
-          for i in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:6080/vnc.html >/dev/null; then
-              echo "noVNC respondeu corretamente."
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "O serviço noVNC não iniciou."
-          docker logs gta-cloud-br-test
-          exit 1
+          test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD nos Secrets do repositório."; exit 1; }
+          test -n "$CLOUDFLARED_TUNNEL_TOKEN" || { echo "::error::Cadastre CLOUDFLARED_TUNNEL_TOKEN nos Secrets do repositório."; exit 1; }
+          test "${#VNC_PASSWORD}" -ge 8 || { echo "::error::VNC_PASSWORD precisa ter pelo menos 8 caracteres."; exit 1; }
 
-      - name: Verificar o renderizador gráfico por software
-        run: |
-          docker exec gta-cloud-br-test sh -lc 'glxinfo -B 2>/dev/null | grep -E "OpenGL vendor|OpenGL renderer|OpenGL version" || true'
-          echo "Teste do ambiente concluído. O renderizador esperado é Mesa llvmpipe (CPU)."
+      - name: Construir desktop Linux
+        run: docker build -t gta-cloud-br-desktop ./virtual-gpu
 
-      - name: Manter a sessão de teste ativa por até 5 horas
+      - name: Iniciar desktop protegido
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          echo "O desktop de teste ficará ativo neste runner por até 5 horas."
+          docker network create gta-cloud-br-net
+          docker run -d --name gta-cloud-br-desktop --network gta-cloud-br-net --restart unless-stopped \
+            -e VNC_PASSWORD="$VNC_PASSWORD" -e LAUNCH_BROWSER=1 --shm-size=1g \
+            gta-cloud-br-desktop
+
+      - name: Conectar túnel Cloudflare
+        env:
+          CLOUDFLARED_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARED_TUNNEL_TOKEN }}
+        run: |
+          docker run -d --name gta-cloud-br-tunnel --network gta-cloud-br-net --restart unless-stopped \
+            cloudflare/cloudflared:latest tunnel --no-autoupdate run --token "$CLOUDFLARED_TUNNEL_TOKEN"
+          sleep 8
+          docker logs gta-cloud-br-tunnel
+          docker logs gta-cloud-br-desktop
+
+      - name: Manter desktop e túnel ativos por até 5 horas
+        run: |
+          echo "Sessão iniciada. O endereço público é o hostname configurado no painel do Cloudflare Tunnel."
+          echo "A sessão termina automaticamente após 5 horas ou se o GitHub encerrar o runner."
           sleep 18000
 
-      - name: Guardar logs do teste
+      - name: Salvar logs da sessão
         if: always()
         run: |
-          mkdir -p test-results
-          docker logs gta-cloud-br-test > test-results/container.log 2>&1 || true
-          docker inspect gta-cloud-br-test > test-results/container-inspect.json 2>&1 || true
+          mkdir -p session-logs
+          docker logs gta-cloud-br-desktop > session-logs/desktop.log 2>&1 || true
+          docker logs gta-cloud-br-tunnel > session-logs/tunnel.log 2>&1 || true
 
-      - name: Publicar logs como artefato
+      - name: Publicar logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gta-cloud-br-virtual-gpu-test
-          path: test-results/
+          name: gta-cloud-br-session-logs
+          path: session-logs/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
 
-      - name: Encerrar o container de teste
+      - name: Encerrar sessão
         if: always()
-        run: docker rm -f gta-cloud-br-test || true
+        run: |
+          docker rm -f gta-cloud-br-tunnel gta-cloud-br-desktop || true
+          docker network rm gta-cloud-br-net || true
