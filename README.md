@@ -17,6 +17,10 @@ Projeto experimental para investigar uma plataforma de cloud gaming acessível p
 
 **Importante:** o container atual é um desktop Linux de teste com renderização Mesa llvmpipe pela CPU. Ele não cria GPU, não equivale a uma VM de jogos com aceleração gráfica e não executa GTA VI com desempenho de cloud gaming. O container ainda não está hospedado nem acessível por uma URL pública.
 
+## Iniciar uma sessão remota por até 5 horas
+
+O workflow **GTA CLOUD BR - Desktop remoto por 5 horas** inicia o desktop e o túnel Cloudflare. Antes de executar, configure os Secrets `VNC_PASSWORD` e `CLOUDFLARED_TUNNEL_TOKEN` e o Public Hostname conforme [deploy/CLOUDFLARE-TUNNEL.md](deploy/CLOUDFLARE-TUNNEL.md). A sessão não é permanente: termina em até 5 horas ou quando o runner for encerrado.
+
 ## Container de desktop
 
 Consulte [virtual-gpu/README.md](virtual-gpu/README.md). Ele descreve como iniciar o container em um host Linux com Docker Compose e acessar a área de trabalho pelo navegador. O host precisa ser uma máquina/serviço que permaneça ligado e ofereça uma porta HTTPS pública; o repositório sozinho não fornece hospedagem.
