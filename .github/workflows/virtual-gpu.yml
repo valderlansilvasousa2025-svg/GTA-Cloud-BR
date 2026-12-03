@@ -25,7 +25,7 @@ jobs:
 
       - name: Iniciar a tela virtual
         run: |
-          docker run -d --name gta-cloud-br-test -p 6080:6080 gta-cloud-br-virtual-gpu
+          docker run -d --name gta-cloud-br-test -p 6080:6080 -e VNC_PASSWORD='test-only-123' gta-cloud-br-virtual-gpu
           for i in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:6080/vnc.html >/dev/null; then
               echo "noVNC respondeu corretamente."
@@ -40,7 +40,6 @@ jobs:
       - name: Verificar o renderizador gráfico por software
         run: |
           docker exec gta-cloud-br-test sh -lc 'glxinfo -B 2>/dev/null | grep -E "OpenGL vendor|OpenGL renderer|OpenGL version" || true'
-          docker exec gta-cloud-br-test sh -lc 'grep -q "llvmpipe" /tmp/nonexistent 2>/dev/null || true'
           echo "Teste do ambiente concluído. O renderizador esperado é Mesa llvmpipe (CPU)."
 
       - name: Guardar logs do teste
