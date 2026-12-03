@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 GAMES = {
     "supertuxkart": {"name": "SuperTuxKart", "command": "supertuxkart", "description": "Corrida arcade 3D gratuita e de código aberto."},
     "openttd": {"name": "OpenTTD", "command": "openttd", "description": "Simulador de transporte e construção de cidades."},
-    "supertux": {"name": "SuperTux", "command": "supertux", "description": "Plataforma 2D gratuito inspirado nos jogos clássicos."},
+    "supertux": {"name": "SuperTux", "command": "supertux2", "description": "Plataforma 2D gratuito inspirado nos jogos clássicos."},
 }
 
 class Handler(BaseHTTPRequestHandler):
