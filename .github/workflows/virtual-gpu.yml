@@ -8,21 +8,19 @@ permissions:
 
 jobs:
   desktop:
-    name: Iniciar desktop e túnel público
+    name: Desktop Linux com link temporário
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
 
-      - name: Conferir credenciais obrigatórias
+      - name: Conferir senha de acesso
         env:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
-          CLOUDFLARED_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARED_TUNNEL_TOKEN }}
         run: |
-          test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD nos Secrets do repositório."; exit 1; }
-          test -n "$CLOUDFLARED_TUNNEL_TOKEN" || { echo "::error::Cadastre CLOUDFLARED_TUNNEL_TOKEN nos Secrets do repositório."; exit 1; }
-          test "${#VNC_PASSWORD}" -eq 8 || { echo "::error::Use uma VNC_PASSWORD com exatamente 8 caracteres (limitação do VNC clássico)."; exit 1; }
+          test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD em Settings > Secrets and variables > Actions."; exit 1; }
+          test "${#VNC_PASSWORD}" -eq 8 || { echo "::error::Use exatamente 8 caracteres para VNC_PASSWORD."; exit 1; }
 
       - name: Construir desktop Linux
         run: docker build -t gta-cloud-br-desktop ./virtual-gpu
@@ -31,28 +29,38 @@ jobs:
         env:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          docker network create gta-cloud-br-net
-          docker run -d --name gta-cloud-br-desktop --network gta-cloud-br-net --restart unless-stopped \
+          docker run -d --name gta-cloud-br-desktop -p 6080:6080 \
             -e VNC_PASSWORD="$VNC_PASSWORD" -e LAUNCH_BROWSER=1 --shm-size=1g \
             gta-cloud-br-desktop
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null
 
-      - name: Conectar túnel Cloudflare
-        env:
-          CLOUDFLARED_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARED_TUNNEL_TOKEN }}
+      - name: Abrir túnel HTTPS temporário
         run: |
-          docker run -d --name gta-cloud-br-tunnel --network gta-cloud-br-net --restart unless-stopped \
-            cloudflare/cloudflared:latest tunnel --no-autoupdate run --token "$CLOUDFLARED_TUNNEL_TOKEN"
-          sleep 8
-          docker logs gta-cloud-br-tunnel
-          docker logs gta-cloud-br-desktop
+          docker run -d --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
+            tunnel --no-autoupdate --url http://127.0.0.1:6080
+          for i in $(seq 1 30); do
+            URL=$(docker logs gta-cloud-br-tunnel 2>&1 | grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' | head -n 1 || true)
+            if [ -n "$URL" ]; then
+              echo "=============================================="
+              echo "LINK GTA CLOUD BR: $URL/vnc.html"
+              echo "Acesso protegido pela senha VNC configurada."
+              echo "=============================================="
+              break
+            fi
+            sleep 2
+          done
+          test -n "${URL:-}" || { echo "::error::O túnel não forneceu um endereço. Consulte os logs."; docker logs gta-cloud-br-tunnel; exit 1; }
 
-      - name: Manter desktop e túnel ativos por até 5 horas
+      - name: Manter desktop e link ativos por até 5 horas
         run: |
-          echo "Sessão iniciada. O endereço público é o hostname configurado no painel do Cloudflare Tunnel."
-          echo "A sessão termina automaticamente após 5 horas ou se o GitHub encerrar o runner."
+          echo "A sessão ficará ativa por até 5 horas neste runner temporário."
           sleep 18000
 
-      - name: Salvar logs da sessão
+      - name: Guardar logs
         if: always()
         run: |
           mkdir -p session-logs
@@ -70,6 +78,4 @@ jobs:
 
       - name: Encerrar sessão
         if: always()
-        run: |
-          docker rm -f gta-cloud-br-tunnel gta-cloud-br-desktop || true
-          docker network rm gta-cloud-br-net || true
+        run: docker rm -f gta-cloud-br-tunnel gta-cloud-br-desktop || true
