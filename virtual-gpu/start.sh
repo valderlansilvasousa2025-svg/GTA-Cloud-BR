@@ -2,8 +2,8 @@
 set -eu
 
 : "${VNC_PASSWORD:?VNC_PASSWORD is required}"
-if [ "${#VNC_PASSWORD}" -lt 8 ]; then
-  echo "VNC_PASSWORD must contain at least 8 characters." >&2
+if [ "${#VNC_PASSWORD}" -ne 8 ]; then
+  echo "VNC_PASSWORD must contain exactly 8 characters (classic VNC limit)." >&2
   exit 1
 fi
 
