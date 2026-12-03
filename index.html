@@ -27,7 +27,8 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 .game{display:flex;flex-direction:column}
 .game .art{height:auto;aspect-ratio:16/10;padding:0;overflow:hidden;background:#111923}
 .game .art img{width:100%;height:100%;object-fit:cover;display:block}
-.game .art .cover-fallback{position:absolute;inset:0;display:flex;align-items:end;padding:15px;background:linear-gradient(145deg,#203b35,#111923 65%);font-size:1.2rem;font-weight:950;letter-spacing:.05em;text-shadow:0 2px 12px #000}
+.game .art .cover-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;gap:7px;padding:15px;background:radial-gradient(circle at 75% 22%,#b6f36b38,transparent 36%),linear-gradient(145deg,#203b35,#111923 65%);font-size:1.05rem;font-weight:950;letter-spacing:.05em;text-shadow:0 2px 12px #000}
+.game .art .cover-fallback small{font-size:.62rem;letter-spacing:.18em;color:#b6f36b}
 .gamebody{display:flex;flex-direction:column;flex:1}
 .gamebody h3{min-height:2.8em}
 .game-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -61,50 +62,109 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 </section>
 <div class="stats">
 <div class="stat"><div class="k">SERVIDOR</div><strong>Desconectado</strong><small>Infraestrutura pendente</small></div>
-<div class="stat"><div class="k">JOGOS INSTALADOS</div><strong id="installedCount">0</strong><small>Instalações reais ainda não conectadas</small></div>
+<div class="stat"><div class="k">JOGOS NO CATÁLOGO</div><strong>${games.length}</strong><small>Disponibilidade depende do servidor</small></div>
 <div class="stat"><div class="k">SESSÃO DE JOGO</div><strong>Inativa</strong><small>Nenhum streaming conectado</small></div>
 </div>
 <section class="section" id="catalogo">
-<div class="section-head"><div><h2>Catálogo de jogos</h2><p>Escolha um jogo direto nesta tela. Os botões são adaptados para toque no Android; a execução na nuvem depende da conexão do servidor.</p></div>
-<select class="filter" id="filter"><option value="all">Todos os jogos</option><option value="planned">Catálogo oficial</option></select></div>
-<div class="catalog-tools"><input id="gameSearch" type="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo"><select class="filter" id="filter"><option value="all">Todos os jogos</option><option value="liberty">Liberty City</option><option value="modern">Los Santos / GTA VI</option><option value="trilogy">Trilogia</option></select></div><div class="catalog" id="gameCatalog"><article class="game" data-kind="planned" data-name="grand theft auto iv">
-<div class="art blue"><img src="https://4.bp.blogspot.com/-l9yoPyVcRw0/VY1oP3W2yZI/AAAAAAAABL4/ZTxFzYZKG_c/s1600/GTA-IV_PC_Box_ESRB.jpg" alt="Capa de Grand Theft Auto IV" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>GRAND THEFT AUTO IV</div></div>
-<div class="gamebody"><h3>Grand Theft Auto IV</h3><div class="meta">Liberty City · Edição Complete disponível na Rockstar Store</div>
+<div class="section-head"><div><h2>Biblioteca de jogos</h2><p>24 títulos e edições oficiais da Rockstar. Os jogos ainda precisam de um servidor compatível para iniciar.</p></div></div>
+<div class="catalog-tools"><input id="gameSearch" type="search" placeholder="Pesquisar jogo..." aria-label="Pesquisar jogo"><select class="filter" id="filter"><option value="all">Todas as categorias</option><option value="classic">GTA clássicos</option><option value="liberty">Liberty City</option><option value="modern">GTA V / Online / VI</option><option value="trilogy">Trilogia</option><option value="rockstar">Outros jogos Rockstar</option></select></div>
+<div class="catalog" id="gameCatalog"><article class="game" data-name="grand theft auto" data-series="classic">
+<div class="art gta"><div class="cover-fallback">GRAND THEFT AUTO<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto</h3><div class="meta">Clássico original · 1997</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto IV">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/IV" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="the lost and damned">
-<div class="art gold"><img src="https://4.bp.blogspot.com/-l9yoPyVcRw0/VY1oP3W2yZI/AAAAAAAABL4/ZTxFzYZKG_c/s1600/GTA-IV_PC_Box_ESRB.jpg" alt="Capa de The Lost and Damned" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>THE LOST AND DAMNED</div></div>
-<div class="gamebody"><h3>The Lost and Damned</h3><div class="meta">Expansão de GTA IV · Johnny Klebitz</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/games/gta/" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: london 1969" data-series="classic">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO: LONDON 1969<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: London 1969</h3><div class="meta">Expansão oficial do primeiro GTA</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="The Lost and Damned">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3&series=21" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="the ballad of gay tony">
-<div class="art purple"><img src="https://4.bp.blogspot.com/-l9yoPyVcRw0/VY1oP3W2yZI/AAAAAAAABL4/ZTxFzYZKG_c/s1600/GTA-IV_PC_Box_ESRB.jpg" alt="Capa de The Ballad of Gay Tony" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>THE BALLAD OF GAY TONY</div></div>
-<div class="gamebody"><h3>The Ballad of Gay Tony</h3><div class="meta">Expansão de GTA IV · Liberty City</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: London 1969">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: london 1961" data-series="classic">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO: LONDON 1961<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: London 1961</h3><div class="meta">Expansão gratuita de London 1969</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="The Ballad of Gay Tony">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/episodesfromlibertycity" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="episodes from liberty city">
-<div class="art blue"><img src="https://4.bp.blogspot.com/-l9yoPyVcRw0/VY1oP3W2yZI/AAAAAAAABL4/ZTxFzYZKG_c/s1600/GTA-IV_PC_Box_ESRB.jpg" alt="Capa de Episodes from Liberty City" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>EPISODES FROM LIBERTY CITY</div></div>
-<div class="gamebody"><h3>Episodes from Liberty City</h3><div class="meta">Edição que reúne as duas expansões de GTA IV</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: London 1961">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto 2" data-series="classic">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO 2<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto 2</h3><div class="meta">Anywhere City · 1999</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Episodes from Liberty City">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/episodesfromlibertycity" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="chinatown wars">
-<div class="art gold"><img src="https://images.ctfassets.net/18izrhn535ym/7K2Lckd6oHN9oFXXGESPdy/509ed917c40b850004c71d0c3c18c3ea/GTA_CW_FOB.jpg?q=100&w=600" alt="Capa de Chinatown Wars" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>CHINATOWN WARS</div></div>
-<div class="gamebody"><h3>Chinatown Wars</h3><div class="meta">Liberty City · Arte oficial Rockstar</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto 2">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto iii" data-series="classic">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO III<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto III</h3><div class="meta">Liberty City · Era 3D</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Chinatown Wars">▶ INICIAR</button><a class="btn small" href="https://support.rockstargames.com/chinatownwars" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="grand theft auto v">
-<div class="art green"><img src="https://images.mktw.net/im-783915/horizontal/social" alt="Capa de Grand Theft Auto V" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>GRAND THEFT AUTO V</div></div>
-<div class="gamebody"><h3>Grand Theft Auto V</h3><div class="meta">Los Santos · Requer servidor compatível</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto III">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: vice city" data-series="classic">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO: VICE CITY<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: Vice City</h3><div class="meta">Vice City · Anos 1980</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto V">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/gta-v" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="grand theft auto online">
-<div class="art blue"><img src="https://images.mktw.net/im-783915/horizontal/social" alt="Capa de Grand Theft Auto Online" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>GRAND THEFT AUTO ONLINE</div></div>
-<div class="gamebody"><h3>Grand Theft Auto Online</h3><div class="meta">Mundo online oficial de GTA V</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: Vice City">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: san andreas" data-series="classic">
+<div class="art green"><div class="cover-fallback">GRAND THEFT AUTO: SAN ANDREAS<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: San Andreas</h3><div class="meta">San Andreas · Los Santos e arredores</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto Online">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/gta-online" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="the trilogy – definitive edition">
-<div class="art gold"><img src="https://www.rockstargames.com/GTATrilogy" alt="Capa de The Trilogy – Definitive Edition" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>THE TRILOGY – DEFINITIVE EDITION</div></div>
-<div class="gamebody"><h3>The Trilogy – Definitive Edition</h3><div class="meta">GTA III · Vice City · San Andreas</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: San Andreas">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto advance" data-series="classic">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO ADVANCE<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto Advance</h3><div class="meta">Clássico portátil · 2004</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="The Trilogy – Definitive Edition">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/GTATrilogy" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article><article class="game" data-kind="planned" data-name="grand theft auto vi">
-<div class="art purple"><img src="https://m.media-amazon.com/images/M/MV5BOWIzN2FhZDYtZGRhMS00ZGZjLTk0NDctZDM4NmJhZjg0NDc3XkEyXkFqcGc%40._V1_.jpg" alt="Capa de Grand Theft Auto VI" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cover-fallback" hidden>GRAND THEFT AUTO VI</div></div>
-<div class="gamebody"><h3>Grand Theft Auto VI</h3><div class="meta">Título oficial Rockstar · Sessão na nuvem ainda não conectada</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto Advance">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: liberty city stories" data-series="liberty">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO: LIBERTY CITY STORIES<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: Liberty City Stories</h3><div class="meta">Liberty City · 2005</div>
 <div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
-<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto VI">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer">PÁGINA OFICIAL ↗</a></div></div></article>
-</div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: Liberty City Stories">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: vice city stories" data-series="liberty">
+<div class="art purple"><div class="cover-fallback">GRAND THEFT AUTO: VICE CITY STORIES<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: Vice City Stories</h3><div class="meta">Vice City · 2006</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: Vice City Stories">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto iv" data-series="classic">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO IV<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto IV</h3><div class="meta">Liberty City · Complete Edition</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto IV">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/IV" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto iv: the lost and damned" data-series="liberty">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO IV: THE LOST AND DAMNED<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto IV: The Lost and Damned</h3><div class="meta">Expansão de GTA IV</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto IV: The Lost and Damned">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: the ballad of gay tony" data-series="liberty">
+<div class="art purple"><div class="cover-fallback">GRAND THEFT AUTO: THE BALLAD OF GAY TONY<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: The Ballad of Gay Tony</h3><div class="meta">Expansão de GTA IV</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: The Ballad of Gay Tony">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/episodesfromlibertycity" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: episodes from liberty city" data-series="liberty">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO: EPISODES FROM LIBERTY CITY<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: Episodes from Liberty City</h3><div class="meta">Coletânea das duas expansões de GTA IV</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: Episodes from Liberty City">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/br/games/episodesfromlibertycity" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: chinatown wars" data-series="liberty">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO: CHINATOWN WARS<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: Chinatown Wars</h3><div class="meta">Liberty City · Aventura portátil</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: Chinatown Wars">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/downloads?collection=3" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto v" data-series="classic">
+<div class="art green"><div class="cover-fallback">GRAND THEFT AUTO V<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto V</h3><div class="meta">Los Santos · Modo história</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto V">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/gta-v" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto online" data-series="modern">
+<div class="art blue"><div class="cover-fallback">GRAND THEFT AUTO ONLINE<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto Online</h3><div class="meta">Universo online de GTA V</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto Online">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/gta-online" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto: the trilogy – definitive edition" data-series="trilogy">
+<div class="art gold"><div class="cover-fallback">GRAND THEFT AUTO: THE TRILOGY – DEFINITIVE EDITION<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto: The Trilogy – Definitive Edition</h3><div class="meta">GTA III · Vice City · San Andreas</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto: The Trilogy – Definitive Edition">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/GTATrilogy" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="grand theft auto vi" data-series="classic">
+<div class="art purple"><div class="cover-fallback">GRAND THEFT AUTO VI<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Grand Theft Auto VI</h3><div class="meta">Próximo capítulo da série</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Grand Theft Auto VI">▶ INICIAR</button><a class="btn small" href="https://www.rockstargames.com/VI" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="red dead redemption" data-series="rockstar">
+<div class="art gold"><div class="cover-fallback">RED DEAD REDEMPTION<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Red Dead Redemption</h3><div class="meta">Aventura no Velho Oeste</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Red Dead Redemption">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="red dead redemption 2" data-series="rockstar">
+<div class="art green"><div class="cover-fallback">RED DEAD REDEMPTION 2<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Red Dead Redemption 2</h3><div class="meta">Aventura de mundo aberto</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Red Dead Redemption 2">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="l.a. noire" data-series="rockstar">
+<div class="art blue"><div class="cover-fallback">L.A. NOIRE<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>L.A. Noire</h3><div class="meta">Investigação e mistério</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="L.A. Noire">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="bully: scholarship edition" data-series="rockstar">
+<div class="art gold"><div class="cover-fallback">BULLY: SCHOLARSHIP EDITION<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Bully: Scholarship Edition</h3><div class="meta">Aventura escolar em mundo aberto</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Bully: Scholarship Edition">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article><article class="game" data-name="max payne 3" data-series="rockstar">
+<div class="art purple"><div class="cover-fallback">MAX PAYNE 3<small>ROCKSTAR GAMES</small></div></div>
+<div class="gamebody"><h3>Max Payne 3</h3><div class="meta">Ação cinematográfica</div>
+<div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span></div>
+<div class="game-actions"><button class="btn launch" type="button" data-action="launch" data-game="Max Payne 3">▶ INICIAR</button><a class="btn small" href="https://store.rockstargames.com/view-all-games" target="_blank" rel="noopener noreferrer">CATÁLOGO OFICIAL ↗</a></div></div></article></div>
 </section>
 <section class="section" id="progresso">
 <div class="section-head"><div><h2>Instalações e progresso</h2><p>Acompanhe o estado real dos componentes do projeto.</p></div></div>
@@ -131,7 +191,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="saveSettings">SALVAR CONFIGURAÇÕES</button><button class="btn" id="resetSettings">RESTAURAR PADRÃO</button></div>
 </div>
 </section>
-<section class="section"><div class="notice"><strong>Transparência do projeto:</strong> o desktop atual usa renderização por CPU (Mesa llvmpipe), não uma GPU de jogos. O GitHub Actions fornece uma sessão temporária, não hospedagem permanente. Por isso, esta versão não anuncia GTA V ou GTA VI como jogáveis na nuvem. O catálogo não contém jogos fictícios nem downloads não autorizados. Os botões serão habilitados quando o servidor compatível estiver pronto.</div></section>
+<section class="section"><div class="notice"><strong>Transparência do projeto:</strong> o desktop atual usa renderização por CPU (Mesa llvmpipe), não uma GPU de jogos. O GitHub Actions fornece uma sessão temporária, não hospedagem permanente. Por isso, esta versão não anuncia GTA V ou GTA VI como jogáveis na nuvem. O catálogo não instala jogos por conta própria. Os botões de iniciar informam o estado da conexão; a execução real exige servidor, jogos licenciados e streaming configurado.</div></section>
 </main>
 </div>
 <footer><div class="shell">GTA CLOUD BR · Projeto independente e experimental · <a href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR">Código-fonte no GitHub ↗</a></div></footer>
@@ -141,8 +201,8 @@ const $=s=>document.querySelector(s);const toast=$('#toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
 const queue=[];
 function renderQueue(){const box=$('#installQueue');box.innerHTML='';if(!queue.length){box.textContent='Nenhum jogo solicitado ainda.';box.className='muted';return}box.className='';queue.forEach(name=>{const row=document.createElement('div');row.className='task';row.innerHTML='<div class="task-icon">＋</div><div><strong></strong><small>Pedido registrado nesta sessão</small></div><div class="right">Aguardando servidor</div>';row.querySelector('strong').textContent=name;box.appendChild(row)});$('#installedCount').textContent='0'}
-document.querySelectorAll('.install').forEach(button=>button.addEventListener('click',()=>{const game=button.dataset.game;if(!queue.includes(game))queue.push(game);renderQueue();notify('Pedido registrado. A instalação real aguarda o servidor de jogos.')}))
-function filterGames(){const q=($('#gameSearch')?.value||'').trim().toLowerCase();const f=$('#filter').value;document.querySelectorAll('.game').forEach(card=>{const n=card.dataset.name||'';const okName=n.includes(q);const okGroup=f==='all'||(f==='liberty'&&/iv|lost|gay tony|episodes|chinato/.test(n))||(f==='modern'&&/grand theft auto v|online|vi/.test(n))||(f==='trilogy'&&/trilogy/.test(n));card.hidden=!(okName&&okGroup)})}
+document.querySelectorAll('[data-action="launch"]').forEach(button=>button.addEventListener('click',()=>{const game=button.dataset.game;notify('Servidor ainda desconectado: '+game+' não pode iniciar nesta sessão. O botão responde ao toque, mas falta conectar a máquina de jogos.')}))
+function filterGames(){const q=($('#gameSearch').value||'').trim().toLowerCase();const f=$('#filter').value;document.querySelectorAll('.game').forEach(card=>{const name=card.dataset.name||'';card.hidden=!(name.includes(q)&&(f==='all'||card.dataset.series===f))})}
 $('#filter').addEventListener('change',filterGames);$('#gameSearch').addEventListener('input',filterGames);
 $('#gameCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-action="launch"]');if(!b)return;notify('Servidor desconectado: '+b.dataset.game+' ainda não pode iniciar na nuvem. O botão está funcionando, mas falta conectar a máquina de jogos.')});
 const settingIds=['quality','resolution','controls','language'];
