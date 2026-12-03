@@ -22,7 +22,7 @@ jobs:
         run: |
           test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD nos Secrets do repositório."; exit 1; }
           test -n "$CLOUDFLARED_TUNNEL_TOKEN" || { echo "::error::Cadastre CLOUDFLARED_TUNNEL_TOKEN nos Secrets do repositório."; exit 1; }
-          test "${#VNC_PASSWORD}" -ge 8 || { echo "::error::VNC_PASSWORD precisa ter pelo menos 8 caracteres."; exit 1; }
+          test "${#VNC_PASSWORD}" -eq 8 || { echo "::error::Use uma VNC_PASSWORD com exatamente 8 caracteres (limitação do VNC clássico)."; exit 1; }
 
       - name: Construir desktop Linux
         run: docker build -t gta-cloud-br-desktop ./virtual-gpu
