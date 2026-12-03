@@ -37,6 +37,19 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 .game[hidden]{display:none!important}
 @media(max-width:580px){.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.game .art{aspect-ratio:3/4}.gamebody{padding:11px}.gamebody h3{font-size:.88rem;min-height:3.3em}.meta{font-size:.7rem;min-height:2.8em}.game-actions{grid-template-columns:1fr}.game-actions .btn{font-size:.72rem}.state{font-size:.64rem}}
 
+
+/* Free games installed inside the remote desktop image */
+.free-cloud{margin:18px 0 26px;padding:18px;background:#111923;border:1px solid #344b39;border-radius:16px}
+.free-cloud-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.free-cloud-head h2{font-size:1.2rem;margin:0}
+.free-cloud-status{font-size:.76rem;color:var(--amber);font-weight:800}
+.free-cloud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.free-cloud-game{padding:13px;border:1px solid var(--line);background:#0d141c;border-radius:12px;min-width:0}
+.free-cloud-game strong{display:block;margin-bottom:4px}
+.free-cloud-game p{font-size:.75rem;color:var(--muted);min-height:2.8em;margin:0 0 10px}
+.free-cloud-game button{width:100%;font-size:.78rem}
+@media(max-width:580px){.free-cloud-grid{grid-template-columns:1fr}.free-cloud-game p{min-height:0}}
+
 </style>
 </head>
 <body>
@@ -60,6 +73,20 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <p>Escolha um jogo na tela inicial, veja a página oficial ou solicite o início da sessão. Interface feita para toque no Android. O servidor de jogos ainda está desconectado.</p>
 <div class="hero-actions"><a class="btn primary" href="#catalogo">▦ Explorar catálogo</a><a class="btn" href="#progresso">Ver meu progresso →</a></div>
 </section>
+
+<section class="free-cloud" id="jogos-gratis">
+  <div class="free-cloud-head">
+    <div><div class="eyebrow">JOGOS LIVRES · INSTALAÇÃO NO SERVIDOR</div><h2>Jogos gratuitos na nuvem</h2></div>
+    <span class="free-cloud-status" id="freeServerStatus">Verificando servidor…</span>
+  </div>
+  <p style="color:var(--muted);font-size:.82rem;margin:0 0 14px">Estes jogos de código aberto são instalados na imagem do desktop quando o servidor é construído. Toque em JOGAR para abrir o jogo dentro da área de trabalho remota.</p>
+  <div class="free-cloud-grid">
+    <article class="free-cloud-game"><strong>SuperTuxKart</strong><p>Corrida arcade 3D. Pode ficar lento porque este servidor usa renderização pela CPU.</p><button class="btn launch" data-cloud-game="supertuxkart" type="button">▶ JOGAR NO SERVIDOR</button></article>
+    <article class="free-cloud-game"><strong>OpenTTD</strong><p>Construa rotas, transporte e cidades em um simulador de estratégia.</p><button class="btn launch" data-cloud-game="openttd" type="button">▶ JOGAR NO SERVIDOR</button></article>
+    <article class="free-cloud-game"><strong>SuperTux</strong><p>Jogo de plataforma 2D gratuito e de código aberto.</p><button class="btn launch" data-cloud-game="supertux" type="button">▶ JOGAR NO SERVIDOR</button></article>
+  </div>
+</section>
+
 <div class="stats">
 <div class="stat"><div class="k">SERVIDOR</div><strong>Desconectado</strong><small>Infraestrutura pendente</small></div>
 <div class="stat"><div class="k">JOGOS NO CATÁLOGO</div><strong>${games.length}</strong><small>Disponibilidade depende do servidor</small></div>
@@ -210,6 +237,41 @@ function loadSettings(){settingIds.forEach(id=>{const saved=localStorage.getItem
 $('#saveSettings').addEventListener('click',()=>{settingIds.forEach(id=>localStorage.setItem('gta-cloud-'+id,$('#'+id).value));notify('Preferências salvas neste dispositivo.')});
 $('#resetSettings').addEventListener('click',()=>{settingIds.forEach(id=>{localStorage.removeItem('gta-cloud-'+id);$('#'+id).selectedIndex=0});notify('Configurações restauradas.')});
 loadSettings();
+
+async function refreshFreeCloudStatus(){
+  const label=document.getElementById('freeServerStatus');
+  try{
+    const response=await fetch('http://127.0.0.1:8765/api/status',{cache:'no-store'});
+    if(!response.ok) throw new Error('offline');
+    const data=await response.json();
+    label.textContent='SERVIDOR CONECTADO · CPU (SEM GPU)';
+    label.style.color='var(--lime)';
+    document.querySelectorAll('[data-cloud-game]').forEach(button=>{
+      const game=data.games.find(item=>item.id===button.dataset.cloudGame);
+      button.disabled=!game||!game.installed;
+      button.textContent=game&&game.installed?'▶ JOGAR NO SERVIDOR':'NÃO INSTALADO';
+    });
+  }catch(_){
+    label.textContent='SERVIDOR NÃO CONECTADO';
+    label.style.color='var(--amber)';
+    document.querySelectorAll('[data-cloud-game]').forEach(button=>{button.disabled=true;button.textContent='AGUARDANDO SERVIDOR'});
+  }
+}
+document.querySelectorAll('[data-cloud-game]').forEach(button=>button.addEventListener('click',async()=>{
+  button.disabled=true;
+  const old=button.textContent;
+  button.textContent='INICIANDO…';
+  try{
+    const response=await fetch('http://127.0.0.1:8765/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.cloudGame})});
+    const result=await response.json();
+    if(!response.ok||!result.ok) throw new Error(result.error||'Falha ao iniciar');
+    notify(result.message+' — veja a janela do jogo no desktop remoto.');
+  }catch(error){notify(error.message||'Não foi possível conectar ao servidor.');}
+  button.disabled=false;
+  button.textContent=old;
+}));
+refreshFreeCloudStatus();
+
 </script>
 </body>
 </html>
