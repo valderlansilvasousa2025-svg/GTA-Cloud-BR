@@ -1,0 +1,11 @@
+services:
+  virtual-gpu:
+    build: .
+    container_name: gta-cloud-br-virtual-gpu
+    restart: unless-stopped
+    ports:
+      - "6080:6080"
+    environment:
+      LAUNCH_BROWSER: "1"
+    shm_size: "1gb"
+    # CPU software rendering (Mesa/llvmpipe); no physical GPU is passed through.
