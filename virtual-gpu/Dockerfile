@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb x11vnc novnc websockify openbox dbus-x11 x11-utils xterm x11-xserver-utils \
     mesa-utils mesa-vulkan-drivers libgl1-mesa-dri \
     chromium ca-certificates fonts-liberation procps curl python3 \\
-    supertuxkart openttd supertux \\
+    supertuxkart openttd openttd-opengfx supertux \\
     && rm -rf /var/lib/apt/lists/*
 COPY virtual-gpu/start.sh /usr/local/bin/start-virtual-gpu
 COPY virtual-gpu/game-api.py /usr/local/bin/gta-cloud-game-api.py
