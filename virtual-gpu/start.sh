@@ -26,6 +26,9 @@ xsetroot -solid '#101923' || true
 x11vnc -display :0 -forever -shared -passwd "$VNC_PASSWORD" -rfbport 5900 -listen 127.0.0.1 >/tmp/x11vnc.log 2>&1 &
 websockify --web=/usr/share/novnc/ 6080 127.0.0.1:5900 >/tmp/websockify.log 2>&1 &
 
+# Start the allow-listed local API used by the dashboard game buttons.
+python3 /usr/local/bin/gta-cloud-game-api.py >/tmp/game-api.log 2>&1 &
+
 # Open the actual GTA CLOUD BR dashboard instead of an empty about:blank window.
 if [ "${LAUNCH_BROWSER:-1}" = "1" ]; then
   for i in $(seq 1 15); do
