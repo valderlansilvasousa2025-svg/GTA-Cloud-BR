@@ -24,6 +24,19 @@ Projeto experimental para construir uma experiência de desktop remoto e, futura
 
 O endereço `trycloudflare.com` é temporário e muda a cada execução. O workflow tenta manter o runner ativo por até 5 horas, mas o GitHub pode encerrar a execução antes por limites ou falhas. A sessão não é permanente.
 
+
+## Jogos gratuitos instalados automaticamente
+
+A imagem do desktop instala, durante o build, três jogos livres pelos pacotes oficiais do Debian:
+
+- **SuperTuxKart** — corrida arcade 3D.
+- **OpenTTD** — simulação de transporte, com gráficos OpenGFX livres.
+- **SuperTux** — plataforma 2D.
+
+Quando a sessão remota estiver aberta, a seção **Jogos gratuitos na nuvem** do painel consulta a API local e os botões iniciam os executáveis instalados no desktop. A lista é fechada e só permite iniciar esses três programas.
+
+A instalação ocorre na construção da imagem. Em uma execução do GitHub Actions, os arquivos ficam no runner temporário e são descartados quando a sessão termina. Isso não cria armazenamento permanente nem uma GPU. O SuperTuxKart pode ter desempenho baixo porque a imagem atual usa renderização por CPU (llvmpipe). O painel GTA continua sendo catálogo; estes três jogos livres são uma biblioteca separada e não são jogos GTA.
+
 ## Desktop local com Docker
 
 Consulte [virtual-gpu/README.md](virtual-gpu/README.md). Em um host Linux com Docker Compose, copie `virtual-gpu/.env.example` para `.env`, configure uma senha de qualquer tamanho (o VNC usa somente os primeiros 8 caracteres) e execute `docker compose up -d --build`. O acesso local fica em `http://127.0.0.1:6080/vnc.html`.
