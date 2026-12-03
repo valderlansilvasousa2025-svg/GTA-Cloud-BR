@@ -34,13 +34,13 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <a class="nav" href="#catalogo">▦ <span>Catálogo de jogos</span></a>
 <a class="nav" href="#progresso">◴ <span>Instalações</span></a>
 <a class="nav" href="#configuracoes">⚙ <span>Configurações</span></a>
-<div class="side-note">Projeto experimental<br>Versão web 0.2</div>
+<div class="side-note">Projeto experimental<br>Catálogo em expansão</div>
 </aside>
 <main id="inicio">
 <section class="hero">
 <div class="eyebrow">Sua central de jogos na nuvem</div>
 <h1>Entre no jogo.<br><span>Sem complicação.</span></h1>
-<p>Escolha um título, acompanhe a preparação e abra sua sessão pelo navegador. Esta interface já funciona no celular; a conexão com um servidor de jogos ainda está em desenvolvimento.</p>
+<p>Escolha um título, acompanhe a preparação e abra sua sessão pelo navegador. Interface adaptada ao celular. O servidor GPU ainda precisa ser conectado antes que os jogos possam iniciar.</p>
 <div class="hero-actions"><a class="btn primary" href="#catalogo">▦ Explorar catálogo</a><a class="btn" href="#progresso">Ver meu progresso →</a></div>
 </section>
 <div class="stats">
@@ -53,8 +53,16 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <select class="filter" id="filter"><option value="all">Todos os jogos</option><option value="available">Protótipo disponível</option><option value="planned">Em planejamento</option></select></div>
 <div class="catalog" id="gameCatalog">
 <article class="game" data-kind="available"><div class="art"><b>GTA CLOUD BR</b></div><div class="gamebody"><h3>Demo de direção</h3><div class="meta">Protótipo próprio · Navegador</div><div class="gamefoot"><span class="state ready">● DEMO DISPONÍVEL</span><a class="btn primary small" href="demo.html">JOGAR DEMO</a></div></div></article>
-<article class="game" data-kind="planned"><div class="art blue"><b>GRAND THEFT AUTO V</b></div><div class="gamebody"><h3>Grand Theft Auto V</h3><div class="meta">PC · Requer arquivos e licença legítimos</div><div class="gamefoot"><span class="state off">EM PLANEJAMENTO</span><button class="btn small install" data-game="GTA V">INSTALAR</button></div></div></article>
-<article class="game" data-kind="planned"><div class="art gold"><b>GRAND THEFT AUTO VI</b></div><div class="gamebody"><h3>Grand Theft Auto VI</h3><div class="meta">Compatibilidade para PC/servidor não confirmada</div><div class="gamefoot"><span class="state">NÃO DISPONÍVEL</span><button class="btn small" disabled title="Ainda não há suporte confirmado">INDISPONÍVEL</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art blue"><b>GRAND THEFT AUTO V</b></div><div class="gamebody"><h3>Grand Theft Auto V</h3><div class="meta">PC · Requer cópia/licença legítima e GPU compatível</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled title="Aguardando servidor GPU real">AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art gold"><b>GRAND THEFT AUTO VI</b></div><div class="gamebody"><h3>Grand Theft Auto VI</h3><div class="meta">Requer plataforma compatível, licença e GPU adequada</div><div class="gamefoot"><span class="state">SEM SUPORTE DE SERVIDOR</span><button class="btn small" disabled>INDISPONÍVEL</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art"><b>GTA: SAN ANDREAS</b></div><div class="gamebody"><h3>Grand Theft Auto: San Andreas</h3><div class="meta">PC · Requer arquivos/licença legítimos</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art blue"><b>GTA IV</b></div><div class="gamebody"><h3>Grand Theft Auto IV</h3><div class="meta">PC · Requer arquivos/licença legítimos</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art gold"><b>VICE CITY</b></div><div class="gamebody"><h3>Grand Theft Auto: Vice City</h3><div class="meta">PC · Requer arquivos/licença legítimos</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art blue"><b>GTA III</b></div><div class="gamebody"><h3>Grand Theft Auto III</h3><div class="meta">PC · Requer arquivos/licença legítimos</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art"><b>LIBERTY CITY STORIES</b></div><div class="gamebody"><h3>Grand Theft Auto: Liberty City Stories</h3><div class="meta">Versão compatível e licença necessárias</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art gold"><b>VICE CITY STORIES</b></div><div class="gamebody"><h3>Grand Theft Auto: Vice City Stories</h3><div class="meta">Versão compatível e licença necessárias</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art blue"><b>CHINATOWN WARS</b></div><div class="gamebody"><h3>Grand Theft Auto: Chinatown Wars</h3><div class="meta">Versão compatível e licença necessárias</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
+<article class="game" data-kind="planned"><div class="art"><b>GTA ADVANCE</b></div><div class="gamebody"><h3>Grand Theft Auto Advance</h3><div class="meta">Versão compatível e licença necessárias</div><div class="gamefoot"><span class="state off">SERVIDOR PENDENTE</span><button class="btn small" disabled>AGUARDANDO GPU</button></div></div></article>
 </div>
 </section>
 <section class="section" id="progresso">
