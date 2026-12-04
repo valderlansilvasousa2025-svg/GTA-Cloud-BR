@@ -65,6 +65,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json(404, {"ok": False, "error": "Rota não encontrada"})
 
     def stream_screen(self):
+        self.close_connection = True
         command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "x11grab",
             "-video_size", "1280x720", "-framerate", "12", "-i", ":0.0",
             "-vf", "scale=960:-2", "-q:v", "8", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"]
