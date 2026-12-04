@@ -55,5 +55,5 @@ for i in $(seq 1 20); do
   sleep 1
 done
 curl -fsS http://127.0.0.1:8765/api/status >/dev/null || { cat /tmp/game-api.log; exit 1; }
-echo "GTA CLOUD BR GPU PLAYER online em :8765. NVIDIA real confirmada; sem VNC/noVNC."
+echo "GTA CLOUD BR GPU PLAYER online em :8765. NVIDIA real confirmada; player de navegador pronto."
 wait
