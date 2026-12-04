@@ -5,5 +5,8 @@ services:
     restart: unless-stopped
     ports:
       - "${HOST_PORT:-8765}:8765"
-    shm_size: "1gb"
-    # CPU software rendering only. No physical GPU is created or attached.
+    shm_size: "2gb"
+    gpus: all
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
