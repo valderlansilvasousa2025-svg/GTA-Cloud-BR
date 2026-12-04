@@ -286,7 +286,9 @@ async function refreshFreeCloudStatus(){
     const response=await fetch('/api/status',{cache:'no-store'});
     if(!response.ok) throw new Error('offline');
     const data=await response.json();
-    label.textContent='SERVIDOR CONECTADO · CPU (SEM GPU)';
+    if(!data.hardware_gpu) throw new Error('GPU NVIDIA real não confirmada');
+    label.textContent='GPU NVIDIA REAL · '+(data.gpu_name||'GPU detectada');
+    label.title='Renderizador: '+(data.renderer||'NVIDIA');
     label.style.color='var(--lime)';
     document.querySelectorAll('[data-cloud-game]').forEach(button=>{
       const game=data.games.find(item=>item.id===button.dataset.cloudGame);
