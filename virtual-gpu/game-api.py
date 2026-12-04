@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""GTA CLOUD BR: browser player, MJPEG video stream and allow-listed touch input."""
+"""GTA CLOUD BR: NVIDIA hardware-accelerated browser player."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -19,6 +20,27 @@ GAMES = {
 }
 active_game = None
 active_lock = threading.Lock()
+
+def gpu_details():
+    gpu_name = ""
+    renderer = ""
+    try:
+        result = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=5, check=True)
+        gpu_name = result.stdout.strip().splitlines()[0]
+    except Exception:
+        pass
+    try:
+        result = subprocess.run(["glxinfo", "-B"], capture_output=True, text=True,
+            timeout=5, check=True, env={**os.environ, "DISPLAY": ":0"})
+        match = re.search(r"^OpenGL renderer string:\s*(.+)$", result.stdout, re.M)
+        if match:
+            renderer = match.group(1).strip()
+    except Exception:
+        pass
+    hardware = bool(gpu_name and "NVIDIA" in renderer.upper())
+    return {"hardware_gpu": hardware, "gpu_name": gpu_name or None,
+        "renderer": renderer or "não detectado"}
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -58,8 +80,9 @@ class Handler(BaseHTTPRequestHandler):
                     "installed": shutil.which(item["command"], path=os.environ.get("PATH", "") + ":/usr/games") is not None})
             with active_lock:
                 current = active_game
-            return self.send_json(200, {"ok": True, "server": "online", "renderer": "CPU / Mesa llvmpipe",
-                "hardware_gpu": False, "stream": "MJPEG", "input": "xdotool", "active_game": current, "games": games})
+            gpu = gpu_details()
+            return self.send_json(200, {"ok": True, "server": "online",
+                **gpu, "stream": "MJPEG", "input": "xdotool", "active_game": current, "games": games})
         if self.path == "/stream.mjpg":
             return self.stream_screen()
         return self.send_json(404, {"ok": False, "error": "Rota não encontrada"})
@@ -107,6 +130,7 @@ class Handler(BaseHTTPRequestHandler):
                 proc.kill()
 
     def do_POST(self):
+        global active_game
         if self.path not in ("/api/launch", "/api/input"):
             return self.send_json(404, {"ok": False, "error": "Rota não encontrada"})
         try:
@@ -126,7 +150,6 @@ class Handler(BaseHTTPRequestHandler):
                 env["DISPLAY"] = ":0"
                 subprocess.Popen([executable], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 with active_lock:
-                    global active_game
                     active_game = game_id
                 return self.send_json(200, {"ok": True, "id": game_id, "name": item["name"], "message": item["name"] + " iniciado"})
             action = data.get("action")
