@@ -1,4 +1,4 @@
-name: GTA CLOUD BR - Desktop remoto por 5 horas
+name: GTA CLOUD BR - Sessão com GPU NVIDIA real
 
 on:
   workflow_dispatch:
@@ -7,119 +7,69 @@ permissions:
   contents: read
 
 jobs:
-  desktop:
-    name: Desktop Linux com link temporário
-    runs-on: ubuntu-latest
+  gpu-player:
+    name: Player com GPU física NVIDIA
+    # Requer um runner próprio conectado a uma máquina com NVIDIA GPU,
+    # Docker e NVIDIA Container Toolkit. Não usa runner gratuito comum.
+    runs-on: [self-hosted, linux, gpu]
     timeout-minutes: 360
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
 
-      - name: Conferir senha de acesso
-        env:
-          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+      - name: Confirmar GPU física no host
         run: |
-          test -n "$VNC_PASSWORD" || { echo "::error::Cadastre VNC_PASSWORD em Settings > Secrets and variables > Actions."; exit 1; }
-          echo "Senha aceita. O VNC clássico utilizará no máximo os primeiros 8 caracteres."
+          command -v nvidia-smi >/dev/null || { echo "::error::Este runner não tem NVIDIA GPU/driver."; exit 1; }
+          nvidia-smi
+          docker info >/dev/null
+          docker run --rm --gpus all nvidia/cuda:12.4.1-base-debian12 nvidia-smi
 
-      - name: Construir desktop Linux com o painel GTA CLOUD BR
-        run: docker build -f virtual-gpu/Dockerfile -t gta-cloud-br-desktop .
+      - name: Construir player NVIDIA
+        run: docker build -f virtual-gpu/Dockerfile -t gta-cloud-br-nvidia .
 
-      - name: Iniciar desktop protegido
-        env:
-          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+      - name: Iniciar player com acesso à GPU real
         run: |
-          docker run -d --restart unless-stopped --name gta-cloud-br-desktop -p 6080:6080 \
-            -e VNC_PASSWORD="$VNC_PASSWORD" -e LAUNCH_BROWSER=1 --shm-size=1g \
-            gta-cloud-br-desktop
-          for i in $(seq 1 30); do
-            curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null && break
+          docker rm -f gta-cloud-br-player gta-cloud-br-tunnel 2>/dev/null || true
+          docker run -d --name gta-cloud-br-player --restart unless-stopped \
+            --gpus all -p 8765:8765 --shm-size=2g \
+            -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all \
+            gta-cloud-br-nvidia
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8765/api/status >/tmp/gpu-status.json 2>/dev/null; then break; fi
             sleep 2
           done
-          curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null
+          cat /tmp/gpu-status.json
+          grep -q '"hardware_gpu": true' /tmp/gpu-status.json || {
+            echo "::error::A GPU física não foi confirmada pelo renderizador OpenGL. Sem fallback por CPU."
+            docker logs gta-cloud-br-player
+            exit 1
+          }
 
-      - name: Verificar jogos gratuitos instalados
+      - name: Abrir link HTTPS temporário
         run: |
-          docker exec -i gta-cloud-br-desktop python3 - <<'PY'
-          import json, time, urllib.request
-          url = "http://127.0.0.1:8765/api/status"
-          for attempt in range(20):
-              try:
-                  with urllib.request.urlopen(url, timeout=3) as response:
-                      data = json.load(response)
-                  break
-              except Exception:
-                  if attempt == 19:
-                      raise
-                  time.sleep(2)
-          missing = [game["name"] for game in data["games"] if not game["installed"]]
-          if missing:
-              raise SystemExit("Jogos ausentes: " + ", ".join(missing))
-          print("Jogos instalados e API respondendo:")
-          for game in data["games"]:
-              print("- " + game["name"] + ": OK")
-          print("Renderizador: " + data["renderer"] + " (GPU física: não)")
-          PY
-
-      - name: Abrir túnel HTTPS temporário
-        run: |
-          docker run -d --restart unless-stopped --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
-            tunnel --no-autoupdate --url http://127.0.0.1:6080
-          for i in $(seq 1 30); do
+          docker run -d --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
+            tunnel --no-autoupdate --url http://127.0.0.1:8765
+          for i in $(seq 1 45); do
             URL=$(docker logs gta-cloud-br-tunnel 2>&1 | grep -Eo 'https://[a-zA-Z0-9-]+[.]trycloudflare[.]com' | head -n 1 || true)
             if [ -n "$URL" ]; then
-              echo "=============================================="
-              echo "LINK GTA CLOUD BR: $URL/vnc.html"
-              echo "Acesso protegido pela senha VNC configurada."
-              echo "=============================================="
+              echo "LINK GTA CLOUD BR: $URL"
               break
             fi
             sleep 2
           done
-          test -n "${URL:-}" || { echo "::error::O túnel não forneceu um endereço. Consulte os logs."; docker logs gta-cloud-br-tunnel; exit 1; }
+          test -n "${URL:-}" || { docker logs gta-cloud-br-tunnel; exit 1; }
 
-      - name: Manter máquina, desktop e túnel ativos por até 5 horas
+      - name: Manter sessão por até 5 horas
         run: |
           set -eu
-          echo "Monitoramento iniciado: até 5 horas de sessão."
           for minuto in $(seq 1 300); do
-            if [ "$(docker inspect -f '{{.State.Running}}' gta-cloud-br-desktop 2>/dev/null || true)" != "true" ]; then
-              echo "::error::O container do desktop parou. Consulte os logs."
-              docker logs gta-cloud-br-desktop 2>&1 || true
-              exit 1
-            fi
-            if [ "$(docker inspect -f '{{.State.Running}}' gta-cloud-br-tunnel 2>/dev/null || true)" != "true" ]; then
-              echo "::error::O container do túnel parou. Consulte os logs."
-              docker logs gta-cloud-br-tunnel 2>&1 || true
-              exit 1
-            fi
-            if ! curl --retry 2 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:6080/vnc.html >/dev/null; then
-              echo "::error::O desktop deixou de responder pela porta 6080."
-              exit 1
-            fi
-            if [ "$((minuto % 5))" -eq 0 ]; then
-              echo "Sessão ativa: $minuto de 300 minutos."
-            fi
+            curl -fsS http://127.0.0.1:8765/api/status >/dev/null
+            if [ "$((minuto % 5))" -eq 0; then echo "Sessão GPU ativa: $minuto/300 minutos."; fi
             sleep 60
           done
-          echo "As 5 horas de sessão foram concluídas."
 
-      - name: Guardar logs
+      - name: Logs e encerramento
         if: always()
         run: |
-          mkdir -p session-logs
-          docker logs gta-cloud-br-desktop > session-logs/desktop.log 2>&1 || true
-          docker logs gta-cloud-br-tunnel > session-logs/tunnel.log 2>&1 || true
-
-      - name: Publicar logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gta-cloud-br-session-logs
-          path: session-logs/
-          if-no-files-found: warn
-          retention-days: 3
-
-      - name: Encerrar sessão
-        if: always()
-        run: docker rm -f gta-cloud-br-tunnel gta-cloud-br-desktop || true
+          docker logs gta-cloud-br-player 2>&1 || true
+          docker rm -f gta-cloud-br-tunnel gta-cloud-br-player 2>/dev/null || true
