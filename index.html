@@ -88,7 +88,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <section class="hero">
 <div class="eyebrow">GTA CLOUD BR · CENTRAL MOBILE</div>
 <h1>Entre no jogo.<br><span>Sem complicação.</span></h1>
-<p>Escolha um jogo na tela inicial, veja a página oficial ou solicite o início da sessão. Interface feita para toque no Android. O servidor de jogos ainda está desconectado.</p>
+<p>Escolha um jogo na tela inicial, veja a página oficial ou solicite o início da sessão. Interface feita para toque no Android. Player de jogos com vídeo no navegador e controles de toque. A sessão depende do servidor temporário.</p>
 <div class="hero-actions"><a class="btn primary" href="#catalogo">▦ Explorar catálogo</a><a class="btn" href="#progresso">Ver meu progresso →</a></div>
 </section>
 
@@ -97,7 +97,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
     <div><div class="eyebrow">JOGOS LIVRES · INSTALAÇÃO NO SERVIDOR</div><h2>Jogos gratuitos na nuvem</h2></div>
     <span class="free-cloud-status" id="freeServerStatus">Verificando servidor…</span>
   </div>
-  <p style="color:var(--muted);font-size:.82rem;margin:0 0 14px">Estes jogos de código aberto são instalados na imagem do desktop quando o servidor é construído. Toque em JOGAR para abrir o jogo dentro da área de trabalho remota.</p>
+  <p style="color:var(--muted);font-size:.82rem;margin:0 0 14px">Estes jogos de código aberto são instalados na imagem do desktop quando o servidor é construído. Toque em JOGAR para abrir o player em tela cheia com botões de controle para celular.</p>
   <div class="free-cloud-grid">
     <article class="free-cloud-game"><strong>SuperTuxKart</strong><p>Corrida arcade 3D. Pode ficar lento porque este servidor usa renderização pela CPU.</p><button class="btn launch" data-cloud-game="supertuxkart" type="button">▶ JOGAR NO SERVIDOR</button></article>
     <article class="free-cloud-game"><strong>OpenTTD</strong><p>Construa rotas, transporte e cidades em um simulador de estratégia.</p><button class="btn launch" data-cloud-game="openttd" type="button">▶ JOGAR NO SERVIDOR</button></article>
@@ -283,7 +283,7 @@ const totalCards=document.querySelectorAll('#gameCatalog .game').length;const co
 async function refreshFreeCloudStatus(){
   const label=document.getElementById('freeServerStatus');
   try{
-    const response=await fetch('http://127.0.0.1:8765/api/status',{cache:'no-store'});
+    const response=await fetch('/api/status',{cache:'no-store'});
     if(!response.ok) throw new Error('offline');
     const data=await response.json();
     label.textContent='SERVIDOR CONECTADO · CPU (SEM GPU)';
