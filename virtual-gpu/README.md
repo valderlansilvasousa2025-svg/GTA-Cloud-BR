@@ -1,49 +1,40 @@
-# GTA CLOUD BR — Desktop container
+# GTA CLOUD BR — Mobile browser game player
 
-This container provides a browser-accessible Linux desktop for testing. It is **not** a gaming GPU and does not run GTA VI.
+This container serves a browser game player with a live MJPEG screen and touch controls. It does **not** use VNC or noVNC.
 
 ## Included
-- Debian Linux container
-- 1280×720 virtual display (Xvfb) and Openbox
-- Mesa llvmpipe software rendering (CPU)
-- noVNC browser access on container port 6080
-- VNC password authentication
-- Restart policy `unless-stopped`
+- Debian Linux container with Xvfb and Openbox
+- Mesa llvmpipe software rendering (CPU only)
+- MJPEG screen stream served directly to the browser
+- Touch D-pad and A/B buttons for the installed game profiles
+- Allow-listed launch and keyboard input API
+- SuperTuxKart, OpenTTD and SuperTux
 
-## Start on an always-on Linux container host
+## Start on a Linux Docker host
 
-1. Deploy this directory on a Linux host/provider that supports Docker Compose and persistent containers.
-2. Copy `.env.example` to `.env`.
-3. Set a unique random VNC password of at least 8 characters in `.env`. Do not commit the real `.env` file.
-4. Start it:
+1. Copy `.env.example` to `.env` if you want to change the public host port.
+2. Start the container:
 
 ```sh
 docker compose up -d --build
 docker compose logs -f
 ```
 
-5. Open the provider's HTTPS application URL mapped to container port **6080**. The noVNC page will ask for the VNC password.
+3. Open `http://SERVER-IP:8765/` on the phone or browser. For public use, place the service behind HTTPS ingress and access controls.
 
-If using your own server, `http://SERVER-IP:6080/vnc.html` is only suitable for a trusted private network. For public internet access, put port 6080 behind HTTPS ingress **with an additional provider/reverse-proxy login**. Classic VNC password authentication uses only the first 8 characters, so it is not sufficient as the only public-facing protection. Never expose VNC port 5900 directly.
+## Mobile controls
 
-No manual tunnel is included or required when the hosting provider supplies a public HTTPS port/domain.
+The player opens over the whole screen. Use the D-pad and A/B buttons; press and hold for continuous movement. The control profile changes with the selected installed game. Current profiles:
+- SuperTuxKart: arrows, accelerate/action and secondary action.
+- OpenTTD: arrow keys, confirm and cancel. The game still relies on mouse-like menus, so touch coverage is limited.
+- SuperTux: arrows, jump/action and cancel.
 
-## Environment
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `VNC_PASSWORD` | required | VNC password; only its first 8 characters are used by classic VNC authentication |
-| `HOST_PORT` | `6080` | Host port mapped to container port 6080 |
-| `LAUNCH_BROWSER` | `1` | Open Chromium inside the desktop |
+The stream uses MJPEG at 12 FPS and 960px wide to keep the implementation simple and avoid VNC/noVNC. This is bandwidth-heavy and may have noticeable latency. It is a first working transport prototype, not equivalent to WebRTC or a commercial cloud-gaming service.
 
 ## Honest limitations
 
-- llvmpipe renders with the CPU. It does not create virtual GPU hardware or add GPU power.
-- Modern 3D games, especially GTA VI, are not expected to run usefully in this CPU-only container.
-- The container stays running only while its host/provider keeps it running. GitHub Actions and GitHub Pages do not provide an always-on VM.
-- Browser access from outside requires a hosting provider/server with a public HTTPS ingress and access controls. This repository cannot provision that infrastructure by itself.
-- This is a remote desktop test, not yet a low-latency game-streaming service.
-
-## Next stage
-
-Provision a persistent Linux host with a supported gaming GPU, then integrate and test a dedicated game-streaming stack such as Quasar. Install only games you own or are authorized to use.
+- llvmpipe renders with the CPU. It does not create virtual GPU hardware.
+- Only the three installed games above are launchable by this container. The 100-item catalogue is not 100 installed games.
+- Commercial games require a valid license and compatible hardware.
+- GitHub Actions is temporary and is not an always-on host. A workflow run can stop before five hours due to platform limits.
+- Audio streaming is not implemented yet.
