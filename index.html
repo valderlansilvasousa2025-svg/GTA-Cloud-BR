@@ -50,6 +50,24 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 .free-cloud-game button{width:100%;font-size:.78rem}
 @media(max-width:580px){.free-cloud-grid{grid-template-columns:1fr}.free-cloud-game p{min-height:0}}
 
+
+.cloud-player{position:fixed;inset:0;z-index:100;background:#05080c;display:flex;flex-direction:column;color:#fff}
+.cloud-player[hidden]{display:none}
+.player-top,.player-bottom{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#111923;border-bottom:1px solid #263442;font-size:.78rem}
+.player-bottom{border-top:1px solid #263442;border-bottom:0;color:#aab8c5;font-size:.68rem}
+.player-tools{display:flex;gap:7px}.player-tool{background:#243128;color:#d9f9b0;border:1px solid #3a5740;border-radius:8px;padding:8px 10px;font-weight:850;font-size:.7rem}
+.player-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+#gameStream{width:100%;height:100%;object-fit:contain;display:block}
+.stream-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:7px 11px;border-radius:9px;background:#101923cc;color:#dce8ef;font-size:.72rem;pointer-events:none}
+.touch-controls{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:end;padding:18px 18px 16px;pointer-events:none;touch-action:none}
+.touch-dpad,.touch-actions{position:relative;width:150px;height:142px;pointer-events:auto}
+.touch-key{position:absolute;width:48px;height:48px;border-radius:15px;border:1px solid #ffffff70;background:#182431d9;color:white;font-size:1.1rem;font-weight:950;box-shadow:0 4px 15px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch-key:active,.touch-key.pressed{background:#b6f36b;color:#14200f;transform:scale(.96)}
+.touch-dpad .up{left:51px;top:0}.touch-dpad .left{left:0;top:48px}.touch-dpad .down{left:51px;top:48px}.touch-dpad .right{left:102px;top:48px}
+.touch-actions .action-a{right:0;bottom:8px;width:60px;height:60px;border-radius:50%;background:#b6f36b;color:#14200f}
+.touch-actions .action-b{right:68px;bottom:42px;width:50px;height:50px;border-radius:50%;background:#263f59}
+@media(min-width:900px){.touch-controls{padding:28px 5vw}.touch-key{width:54px;height:54px}.touch-dpad{transform:scale(1.12);transform-origin:bottom left}.touch-actions{transform:scale(1.12);transform-origin:bottom right}}
+@media(max-width:580px){.player-top{height:44px;min-height:44px}.player-bottom{height:34px;min-height:34px}.touch-controls{padding:12px 8px 10px}.touch-dpad{transform:scale(.86);transform-origin:bottom left}.touch-actions{transform:scale(.9);transform-origin:bottom right}.player-tool{padding:7px;font-size:.62rem}}
 </style>
 </head>
 <body>
@@ -222,16 +240,39 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 </main>
 </div>
 <footer><div class="shell">GTA CLOUD BR · Projeto independente e experimental · <a href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR">Código-fonte no GitHub ↗</a></div></footer>
+<section id="cloudPlayer" class="cloud-player" aria-label="Player de jogos" hidden>
+  <div class="player-top"><strong id="playerTitle">GTA CLOUD BR · PLAYER</strong><div class="player-tools">
+    <button class="player-tool" id="playerFullscreen" type="button">⛶ TELA CHEIA</button>
+    <button class="player-tool" id="playerClose" type="button">✕ FECHAR</button>
+  </div></div>
+  <div class="player-stage"><img id="gameStream" alt="Transmissão do jogo" src="/stream.mjpg">
+    <div class="stream-hint" id="streamHint">Conectando à transmissão…</div>
+    <div class="touch-controls" id="touchControls">
+      <div class="touch-dpad">
+        <button class="touch-key up" data-input="up" aria-label="Cima">▲</button>
+        <button class="touch-key left" data-input="left" aria-label="Esquerda">◀</button>
+        <button class="touch-key down" data-input="down" aria-label="Baixo">▼</button>
+        <button class="touch-key right" data-input="right" aria-label="Direita">▶</button>
+      </div>
+      <div class="touch-actions"><button class="touch-key action-b" data-input="b">B</button><button class="touch-key action-a" data-input="a">A</button></div>
+    </div>
+  </div>
+  <div class="player-bottom"><span id="controlProfile">Controles de toque · perfil do jogo</span><span>Vídeo MJPEG · 12 FPS · CPU</span></div>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);const toast=$('#toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
 const queue=[];
 function renderQueue(){const box=$('#installQueue');box.innerHTML='';if(!queue.length){box.textContent='Nenhum jogo solicitado ainda.';box.className='muted';return}box.className='';queue.forEach(name=>{const row=document.createElement('div');row.className='task';row.innerHTML='<div class="task-icon">＋</div><div><strong></strong><small>Pedido registrado nesta sessão</small></div><div class="right">Aguardando servidor</div>';row.querySelector('strong').textContent=name;box.appendChild(row)});$('#installedCount').textContent='0'}
-document.querySelectorAll('[data-action="launch"]').forEach(button=>button.addEventListener('click',()=>{const game=button.dataset.game;notify('Servidor ainda desconectado: '+game+' não pode iniciar nesta sessão. O botão responde ao toque, mas falta conectar a máquina de jogos.')}))
+const player=$('#cloudPlayer'),stream=$('#gameStream');let activeGameId=null;
+function openPlayer(id,name){activeGameId=id;$('#playerTitle').textContent=name+' · GTA CLOUD BR';$('#controlProfile').textContent='Controles configurados para '+name;player.hidden=false;stream.src='/stream.mjpg';$('#streamHint').textContent='Transmitindo tela do servidor';}
+function closePlayer(){player.hidden=true;stream.removeAttribute('src');activeGameId=null;}
+async function launchCloudGame(id,name){try{const response=await fetch('/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível iniciar');openPlayer(id,name||result.name);notify(result.message);}catch(error){notify(error.message||'Servidor indisponível.');}}
+document.querySelectorAll('[data-action="launch"]').forEach(button=>button.addEventListener('click',()=>{const game=button.dataset.game;notify('Este título ainda não está instalado nem habilitado para iniciar no servidor. No momento, os três jogos livres instalados possuem execução real.')}))
 function filterGames(){const q=($('#gameSearch').value||'').trim().toLowerCase();const f=$('#filter').value;document.querySelectorAll('.game').forEach(card=>{const name=card.dataset.name||'';card.hidden=!(name.includes(q)&&(f==='all'||card.dataset.series===f))})}
 $('#filter').addEventListener('change',filterGames);$('#gameSearch').addEventListener('input',filterGames);
-$('#gameCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-action="launch"]');if(!b)return;notify('Servidor desconectado: '+b.dataset.game+' ainda não pode iniciar na nuvem. O botão está funcionando, mas falta conectar a máquina de jogos.')});
+$('#gameCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-action="launch"]');if(!b)return;});
 const settingIds=['quality','resolution','controls','language'];
 function loadSettings(){settingIds.forEach(id=>{const saved=localStorage.getItem('gta-cloud-'+id);if(saved&&[...$('#'+id).options].some(o=>o.value===saved))$('#'+id).value=saved})}
 $('#saveSettings').addEventListener('click',()=>{settingIds.forEach(id=>localStorage.setItem('gta-cloud-'+id,$('#'+id).value));notify('Preferências salvas neste dispositivo.')});
@@ -259,18 +300,19 @@ async function refreshFreeCloudStatus(){
   }
 }
 document.querySelectorAll('[data-cloud-game]').forEach(button=>button.addEventListener('click',async()=>{
-  button.disabled=true;
-  const old=button.textContent;
-  button.textContent='INICIANDO…';
-  try{
-    const response=await fetch('http://127.0.0.1:8765/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.cloudGame})});
-    const result=await response.json();
-    if(!response.ok||!result.ok) throw new Error(result.error||'Falha ao iniciar');
-    notify(result.message+' — veja a janela do jogo no desktop remoto.');
-  }catch(error){notify(error.message||'Não foi possível conectar ao servidor.');}
-  button.disabled=false;
-  button.textContent=old;
+  button.disabled=true;const old=button.textContent;button.textContent='INICIANDO…';
+  await launchCloudGame(button.dataset.cloudGame,button.closest('.free-cloud-game').querySelector('strong').textContent);
+  button.disabled=false;button.textContent=old;
 }));
+async function sendGameInput(action,state){if(!activeGameId)return;try{await fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:activeGameId,action,state})});}catch(_){notify('Conexão de controle perdida.');}}
+document.querySelectorAll('[data-input]').forEach(button=>{
+ const action=button.dataset.input;
+ const down=e=>{e.preventDefault();button.classList.add('pressed');sendGameInput(action,'down');};
+ const up=e=>{e.preventDefault();button.classList.remove('pressed');sendGameInput(action,'up');};
+ button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointercancel',up);button.addEventListener('contextmenu',e=>e.preventDefault());
+});
+$('#playerClose').addEventListener('click',closePlayer);
+$('#playerFullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await player.requestFullscreen();else await document.exitFullscreen();}catch(_){notify('Tela cheia não disponível neste navegador.');}});
 refreshFreeCloudStatus();
 
 </script>
