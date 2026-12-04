@@ -1,40 +1,42 @@
-# GTA CLOUD BR — Mobile browser game player
+# GTA CLOUD BR — player móvel com GPU NVIDIA real
 
-This container serves a browser game player with a live MJPEG screen and touch controls. It does **not** use VNC or noVNC.
+O player transmite a tela pelo navegador e usa controles de toque. Não utiliza VNC/noVNC.
 
-## Included
-- Debian Linux container with Xvfb and Openbox
-- Mesa llvmpipe software rendering (CPU only)
-- MJPEG screen stream served directly to the browser
-- Touch D-pad and A/B buttons for the installed game profiles
-- Allow-listed launch and keyboard input API
-- SuperTuxKart, OpenTTD and SuperTux
+## Requisito obrigatório de hardware
 
-## Start on a Linux Docker host
+Este modo exige uma máquina Linux com:
+- GPU NVIDIA física e driver NVIDIA instalado no host;
+- Docker Engine;
+- NVIDIA Container Toolkit configurado para Docker;
+- runner GitHub Actions próprio com os rótulos `self-hosted`, `linux` e `gpu`, se for iniciado pelo workflow.
 
-1. Copy `.env.example` to `.env` if you want to change the public host port.
-2. Start the container:
+O GitHub Actions comum (`ubuntu-latest`) não recebe GPU física dedicada. O workflow de GPU fica aguardando um runner próprio até existir uma máquina GPU conectada. O projeto não cria hardware gráfico virtual e não troca silenciosamente para renderização por CPU.
+
+## Verificação
+
+Na inicialização, o container executa `nvidia-smi`, inicia um Xorg headless com driver NVIDIA e verifica o renderizador OpenGL com `glxinfo`. Se a GPU NVIDIA não for detectada pelo renderizador, o serviço encerra com erro. A API `/api/status` informa `hardware_gpu`, `gpu_name` e `renderer`.
+
+## Iniciar com Docker Compose
+
+Em um host que já tenha NVIDIA Container Toolkit:
 
 ```sh
 docker compose up -d --build
 docker compose logs -f
 ```
 
-3. Open `http://SERVER-IP:8765/` on the phone or browser. For public use, place the service behind HTTPS ingress and access controls.
+Abra `http://IP-DO-SERVIDOR:8765/`. Para acesso público, use HTTPS e controles de acesso.
 
-## Mobile controls
+## Jogos habilitados
 
-The player opens over the whole screen. Use the D-pad and A/B buttons; press and hold for continuous movement. The control profile changes with the selected installed game. Current profiles:
-- SuperTuxKart: arrows, accelerate/action and secondary action.
-- OpenTTD: arrow keys, confirm and cancel. The game still relies on mouse-like menus, so touch coverage is limited.
-- SuperTux: arrows, jump/action and cancel.
+- SuperTuxKart
+- OpenTTD
+- SuperTux
 
-The stream uses MJPEG at 12 FPS and 960px wide to keep the implementation simple and avoid VNC/noVNC. This is bandwidth-heavy and may have noticeable latency. It is a first working transport prototype, not equivalent to WebRTC or a commercial cloud-gaming service.
+Os outros cards do catálogo não são jogos instalados. Jogos comerciais exigem licença válida e hardware compatível.
 
-## Honest limitations
+## Limitações atuais
 
-- llvmpipe renders with the CPU. It does not create virtual GPU hardware.
-- Only the three installed games above are launchable by this container. The 100-item catalogue is not 100 installed games.
-- Commercial games require a valid license and compatible hardware.
-- GitHub Actions is temporary and is not an always-on host. A workflow run can stop before five hours due to platform limits.
-- Audio streaming is not implemented yet.
+- A GPU é usada para renderização OpenGL; o fluxo MJPEG ainda é codificado pelo FFmpeg e pode consumir CPU.
+- O fluxo está em 12 FPS e 960 px; ainda não é WebRTC e não transmite áudio.
+- O workflow dura no máximo 5 horas e só executa em runner Linux com GPU NVIDIA real configurado pelo proprietário.
