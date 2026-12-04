@@ -236,7 +236,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0;color:var(--muted);font-siz
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="saveSettings">SALVAR CONFIGURAÇÕES</button><button class="btn" id="resetSettings">RESTAURAR PADRÃO</button></div>
 </div>
 </section>
-<section class="section"><div class="notice"><strong>Transparência do projeto:</strong> o desktop atual usa renderização por CPU (Mesa llvmpipe), não uma GPU de jogos. O GitHub Actions fornece uma sessão temporária, não hospedagem permanente. Por isso, esta versão não anuncia GTA V ou GTA VI como jogáveis na nuvem. O catálogo não instala jogos por conta própria. Os botões de iniciar informam o estado da conexão; a execução real exige servidor, jogos licenciados e streaming configurado.</div></section>
+<section class="section"><div class="notice"><strong>Transparência do projeto:</strong> o modo de nuvem agora exige uma GPU NVIDIA física confirmada pelo renderizador OpenGL e recusa iniciar se só houver renderização por CPU. O workflow precisa de um runner Linux próprio com GPU; o GitHub Actions comum não fornece uma GPU dedicada. A sessão continua temporária e esta versão não anuncia GTA V ou GTA VI como jogáveis na nuvem. O catálogo não instala jogos por conta própria. Os botões de iniciar informam o estado da conexão; a execução real exige servidor, jogos licenciados e streaming configurado.</div></section>
 </main>
 </div>
 <footer><div class="shell">GTA CLOUD BR · Projeto independente e experimental · <a href="https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR">Código-fonte no GitHub ↗</a></div></footer>
