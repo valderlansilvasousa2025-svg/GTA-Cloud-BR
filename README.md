@@ -1,60 +1,46 @@
 # GTA CLOUD BR
 
-Projeto experimental para construir uma experiência de desktop remoto e, futuramente, cloud gaming acessível pelo Android e navegador.
+Projeto experimental de cloud gaming para navegador e celular Android.
 
-## O que existe agora
+## O que existe nesta versão
 
-- [x] Portal web responsivo em `index.html`.
-- [x] Demo de direção 2D em `demo.html` (protótipo próprio, não é GTA).
-- [x] Container Linux com Xvfb, Openbox, Chromium e noVNC.
-- [x] Renderização Mesa llvmpipe pela CPU para desktop básico.
-- [x] Workflow manual que tenta publicar o desktop por HTTPS durante até 5 horas.
-- [ ] Hospedagem persistente.
-- [ ] GPU física compatível para jogos.
-- [ ] Motor de streaming de baixa latência, áudio e controles.
-- [ ] Testes reais de desempenho e compatibilidade.
+- [x] Catálogo com exatamente 100 fichas.
+- [x] Player web em tela cheia.
+- [x] Transmissão de vídeo MJPEG no navegador, sem VNC/noVNC.
+- [x] Controles de toque na tela (direcional e botões A/B).
+- [x] Perfis de comandos separados para os jogos livres instalados.
+- [x] SuperTuxKart, OpenTTD e SuperTux instalados no container.
+- [ ] GPU física de jogos.
+- [ ] Áudio remoto.
+- [ ] Streaming de baixa latência por WebRTC.
+- [ ] Mais jogos instalados e perfis de controle testados.
 
-## Iniciar o desktop temporário pelo GitHub Actions
+## Iniciar a sessão temporária pelo GitHub Actions
 
-1. Abra [Secrets do repositório](https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/settings/secrets/actions/new).
-2. Crie o secret `VNC_PASSWORD` com qualquer tamanho (não deixe vazio). Atenção: o VNC clássico usa somente os primeiros 8 caracteres; os demais são ignorados. Não envie essa senha no chat nem a publique.
-3. Abra [GitHub Actions](https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/actions).
-4. Selecione **GTA CLOUD BR - Desktop remoto por 5 horas** e toque em **Run workflow**.
-5. Nos logs da etapa **Abrir túnel HTTPS temporário**, procure `LINK GTA CLOUD BR`. Abra o endereço terminado em `/vnc.html` e entre com sua senha.
+1. Abra [GitHub Actions](https://github.com/valderlansilvasousa2025-svg/GTA-Cloud-BR/actions).
+2. Selecione **GTA CLOUD BR - Cloud player mobile por 5 horas**.
+3. Toque em **Run workflow**.
+4. Nos logs, procure **LINK GTA CLOUD BR** e abra o endereço no celular.
 
-O endereço `trycloudflare.com` é temporário e muda a cada execução. O workflow tenta manter o runner ativo por até 5 horas, mas o GitHub pode encerrar a execução antes por limites ou falhas. A sessão não é permanente.
+Não precisa criar secret de senha VNC. O player é servido diretamente na raiz do link. A sessão depende do runner temporário do GitHub Actions e pode terminar antes do limite de cinco horas.
 
+## Como funcionam os controles
 
-## Jogos gratuitos instalados automaticamente
+O player mostra o vídeo do jogo e os botões touch por cima. Segure as setas para movimento contínuo; use A/B para as ações mapeadas no perfil de cada jogo.
 
-A imagem do desktop instala, durante o build, três jogos livres pelos pacotes oficiais do Debian:
-
+Nesta primeira versão, os três jogos realmente instalados são:
 - **SuperTuxKart** — corrida arcade 3D.
-- **OpenTTD** — simulação de transporte, com gráficos OpenGFX livres.
+- **OpenTTD** — simulação de transporte; menus ainda dependem de interação tipo mouse.
 - **SuperTux** — plataforma 2D.
 
-Quando a sessão remota estiver aberta, a seção **Jogos gratuitos na nuvem** do painel consulta a API local e os botões iniciam os executáveis instalados no desktop. A lista é fechada e só permite iniciar esses três programas.
-
-A instalação ocorre na construção da imagem. Em uma execução do GitHub Actions, os arquivos ficam no runner temporário e são descartados quando a sessão termina. Isso não cria armazenamento permanente nem uma GPU. O SuperTuxKart pode ter desempenho baixo porque a imagem atual usa renderização por CPU (llvmpipe). O painel GTA continua sendo catálogo; estes três jogos livres são uma biblioteca separada e não são jogos GTA.
-
-## Desktop local com Docker
-
-Consulte [virtual-gpu/README.md](virtual-gpu/README.md). Em um host Linux com Docker Compose, copie `virtual-gpu/.env.example` para `.env`, configure uma senha de qualquer tamanho (o VNC usa somente os primeiros 8 caracteres) e execute `docker compose up -d --build`. O acesso local fica em `http://127.0.0.1:6080/vnc.html`.
-
-## Publicar somente o portal
-
-GitHub Pages pode hospedar o portal estático, mas não executa containers, jogos ou máquinas virtuais. Para publicar, abra **Settings → Pages**, escolha **Deploy from a branch**, branch `main` e pasta `/(root)`. Não use o workflow antigo de Jekyll: ele foi removido porque não é necessário para estes arquivos estáticos.
+Os outros itens do catálogo de 100 são fichas de catálogo e não ficam automaticamente instalados nem jogáveis. Não anuncie um título como pronto se o servidor não tiver o jogo e o perfil de entrada correspondente.
 
 ## Limitações importantes
 
-O desktop atual usa Mesa llvmpipe, que desenha gráficos pela CPU. Isso não cria uma GPU virtual de jogos e não oferece desempenho para GTA VI. GitHub Actions é um runner temporário, não um servidor permanente. Um serviço real de cloud gaming exige um host Linux com GPU compatível, drivers, rede, streaming de baixa latência, controles, segurança e jogos devidamente licenciados.
+O container usa Mesa llvmpipe, que renderiza pela CPU; isso não cria GPU virtual e não é adequado para GTA V/VI. MJPEG é um transporte simples, com consumo de dados alto e latência maior que WebRTC. Áudio remoto ainda não está implementado. GitHub Actions não é hospedagem permanente.
 
-Não há promessa de executar GTA VI gratuitamente: isso depende de disponibilidade oficial para PC, hardware adequado, licença e custos de infraestrutura.
+Jogos comerciais precisam de licença legítima e de hardware compatível. Não há desbloqueio de jogos pagos.
 
-## Segurança
+## Desenvolvimento local
 
-- Nunca faça commit de `.env`, senhas, tokens ou chaves privadas.
-- A senha VNC clássica considera somente os primeiros 8 caracteres.
-- Qualquer pessoa que obtenha o link temporário pode chegar à tela de autenticação; mantenha a senha privada.
-- Não exponha a porta VNC 5900 diretamente à internet.
-- Instale apenas jogos que você possui ou tem autorização para usar.
+Consulte [virtual-gpu/README.md](virtual-gpu/README.md) para iniciar o container em um host Linux com Docker Compose.
