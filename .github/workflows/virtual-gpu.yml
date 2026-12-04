@@ -1,4 +1,4 @@
-name: GTA CLOUD BR - Sessão com GPU NVIDIA real
+name: GTA CLOUD BR - Verificar GPU NVIDIA
 
 on:
   workflow_dispatch:
@@ -8,68 +8,58 @@ permissions:
 
 jobs:
   gpu-player:
-    name: Player com GPU física NVIDIA
-    # Requer um runner próprio conectado a uma máquina com NVIDIA GPU,
-    # Docker e NVIDIA Container Toolkit. Não usa runner gratuito comum.
-    runs-on: [self-hosted, linux, gpu]
-    timeout-minutes: 360
+    name: Verificar disponibilidade de GPU real
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
 
-      - name: Confirmar GPU física no host
+      - name: Verificar GPU física
         run: |
-          command -v nvidia-smi >/dev/null || { echo "::error::Este runner não tem NVIDIA GPU/driver."; exit 1; }
+          echo "Verificando se este runner possui GPU NVIDIA física..."
+          if ! command -v nvidia-smi >/dev/null 2>&1; then
+            echo "::error title=GPU NVIDIA indisponível::O runner ubuntu-latest gratuito não fornece GPU NVIDIA física. Para iniciar o player GPU é necessário um runner Linux próprio com NVIDIA, Docker e NVIDIA Container Toolkit."
+            exit 1
+          fi
           nvidia-smi
-          docker info >/dev/null
-          docker run --rm --gpus all nvidia/cuda:12.4.1-base-debian12 nvidia-smi
 
-      - name: Construir player NVIDIA
+      - name: Construir player com GPU real
         run: docker build -f virtual-gpu/Dockerfile -t gta-cloud-br-nvidia .
 
-      - name: Iniciar player com acesso à GPU real
+      - name: Iniciar player com GPU real
         run: |
-          docker rm -f gta-cloud-br-player gta-cloud-br-tunnel 2>/dev/null || true
-          docker run -d --name gta-cloud-br-player --restart unless-stopped \
-            --gpus all -p 8765:8765 --shm-size=2g \
-            -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all \
-            gta-cloud-br-nvidia
-          for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8765/api/status >/tmp/gpu-status.json 2>/dev/null; then break; fi
+          docker run -d --name gta-cloud-br-player --gpus all -p 8765:8765 --shm-size=2g \
+            -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all gta-cloud-br-nvidia
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8765/api/status >/tmp/gpu-status.json 2>/dev/null && break
             sleep 2
           done
           cat /tmp/gpu-status.json
           grep -q '"hardware_gpu": true' /tmp/gpu-status.json || {
-            echo "::error::A GPU física não foi confirmada pelo renderizador OpenGL. Sem fallback por CPU."
+            echo "::error::O renderizador OpenGL não confirmou a GPU NVIDIA física."
             docker logs gta-cloud-br-player
             exit 1
           }
 
-      - name: Abrir link HTTPS temporário
+      - name: Abrir túnel HTTPS
         run: |
           docker run -d --name gta-cloud-br-tunnel --network host cloudflare/cloudflared:latest \
             tunnel --no-autoupdate --url http://127.0.0.1:8765
-          for i in $(seq 1 45); do
+          for i in $(seq 1 30); do
             URL=$(docker logs gta-cloud-br-tunnel 2>&1 | grep -Eo 'https://[a-zA-Z0-9-]+[.]trycloudflare[.]com' | head -n 1 || true)
-            if [ -n "$URL" ]; then
-              echo "LINK GTA CLOUD BR: $URL"
-              break
-            fi
+            if [ -n "$URL" ]; then echo "LINK GTA CLOUD BR: $URL"; break; fi
             sleep 2
           done
           test -n "${URL:-}" || { docker logs gta-cloud-br-tunnel; exit 1; }
 
       - name: Manter sessão por até 5 horas
         run: |
-          set -eu
           for minuto in $(seq 1 300); do
             curl -fsS http://127.0.0.1:8765/api/status >/dev/null
-            if [ "$((minuto % 5))" -eq 0; then echo "Sessão GPU ativa: $minuto/300 minutos."; fi
             sleep 60
           done
 
-      - name: Logs e encerramento
+      - name: Encerrar containers
         if: always()
-        run: |
-          docker logs gta-cloud-br-player 2>&1 || true
-          docker rm -f gta-cloud-br-tunnel gta-cloud-br-player 2>/dev/null || true
+        run: docker rm -f gta-cloud-br-tunnel gta-cloud-br-player 2>/dev/null || true
