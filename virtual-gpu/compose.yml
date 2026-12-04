@@ -1,12 +1,9 @@
 services:
   virtual-gpu:
     build: .
-    container_name: gta-cloud-br-desktop
+    container_name: gta-cloud-br-player
     restart: unless-stopped
     ports:
-      - "${HOST_PORT:-6080}:6080"
-    environment:
-      VNC_PASSWORD: ${VNC_PASSWORD:?Configure VNC_PASSWORD in virtual-gpu/.env}
-      LAUNCH_BROWSER: "${LAUNCH_BROWSER:-1}"
+      - "${HOST_PORT:-8765}:8765"
     shm_size: "1gb"
     # CPU software rendering only. No physical GPU is created or attached.
